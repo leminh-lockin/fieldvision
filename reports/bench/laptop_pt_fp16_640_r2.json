@@ -1,0 +1,112 @@
+{
+  "tag": "laptop_pt_fp16_640_r2",
+  "host": "leminhloc-laptop",
+  "machine": "x86_64",
+  "device": "0",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "driver": "595.99.02",
+    "sm_clock_mhz_before": "1087",
+    "sm_clock_max_mhz": "3090",
+    "pstate_before": "P4",
+    "temp_c_before": "47",
+    "power_w_before": "12.99",
+    "power_limit_w": "[N/A]",
+    "on_ac_power": true
+  },
+  "sm_clock_mhz_during": [
+    2347,
+    2542,
+    2542,
+    2542,
+    2482,
+    2482,
+    2550,
+    2550,
+    2542,
+    2475
+  ],
+  "sm_clock_below_90pct": true,
+  "weights": "runs/detect/helmet_y11s_960/weights/best.pt",
+  "format": "pt",
+  "precision": "fp16",
+  "imgsz": 640,
+  "video": "data/raw/nfl-impact-detection/train/57583_000082_Endzone.mp4",
+  "video_fps": 59.94,
+  "video_size": [
+    1280,
+    720
+  ],
+  "warmup": 20,
+  "iters": 200,
+  "stages": {
+    "decode": {
+      "p50_ms": 0.79,
+      "p95_ms": 1.538
+    },
+    "preprocess": {
+      "p50_ms": 0.552,
+      "p95_ms": 1.192
+    },
+    "inference": {
+      "p50_ms": 3.235,
+      "p95_ms": 7.995
+    },
+    "postprocess": {
+      "p50_ms": 0.638,
+      "p95_ms": 1.374
+    },
+    "track": {
+      "p50_ms": 0.936,
+      "p95_ms": 2.379
+    }
+  },
+  "per_frame_sum_p50_ms": 6.218,
+  "per_frame_sum_p95_ms": 14.033,
+  "wall_per_frame_p50_ms": 6.739,
+  "wall_per_frame_p95_ms": 15.247,
+  "wall_fps_mean": 121.62,
+  "measure": {
+    "total_ms": 393.18,
+    "frames": 220,
+    "amortised_ms_per_frame": 1.787,
+    "candidates": 156,
+    "note": "batch step over the clip; amortised, not a per-frame latency"
+  },
+  "fps_p50_incl_measure": 117.28,
+  "realtime_at_source_fps": true,
+  "p50_total_stage_sum_ms": 8.005,
+  "env": {
+    "python": "3.11.17",
+    "host": "leminhloc-laptop",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "capability": [
+      12,
+      0
+    ],
+    "ultralytics": "8.4.193"
+  },
+  "git": {
+    "commit": "e58f8d7348fb3c560de63b987df4bcc415468f1c",
+    "dirty": true,
+    "diff_sha256": "06a14e6cdb2bda7f6e62d4e117167b3db32f2016d8803de9c005af18dbbe5099",
+    "untracked": [
+      "reports/accuracy.json",
+      "reports/accuracy.md",
+      "reports/bench/laptop_pt_fp16_640.json",
+      "reports/bench/laptop_pt_fp16_960.json",
+      "reports/benchmarks.md",
+      "reports/contact_pr.png",
+      "reports/detection_by_width.png",
+      "reports/impact_labels_pr.png",
+      "reports/position_across_ray_vs_width.png",
+      "reports/position_error_vs_range.png",
+      "reports/position_error_vs_range_fitted_depth.png",
+      "reports/position_error_vs_time.png",
+      "scripts/bench.py"
+    ]
+  },
+  "note": "repeat run, checks run-to-run variance"
+}

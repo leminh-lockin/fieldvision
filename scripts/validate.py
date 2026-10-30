@@ -367,7 +367,9 @@ def calibration_attempts(df: pd.DataFrame) -> list[dict]:
     return out
 
 
-def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
+def analyse_bearing(
+    df: pd.DataFrame, view: str, frame_wh: tuple[int, int]
+) -> tuple[dict, pd.DataFrame]:
     """Across-ray accuracy without a calibrated camera.
 
     The players span a few metres seen from far away, so the field->image map is close to
@@ -381,6 +383,12 @@ def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
     jitter of w. Measured as w about its own 1 s running mean within each track, and as the
     correlation of 1/w with the field coordinate along the camera axis (Sideline: y,
     Endzone: x), which would be near +-1 if width tracked depth.
+
+    Impossible reference pairs: a sample whose NGS position maps OUTSIDE the image under its
+    window's map cannot be the visible helmet it was paired with (the competition's
+    helmet->player label is a model output and is sometimes wrong). Such samples are flagged
+    `bear_ref_offframe`, kept in the CSV, left out of the pad-bias fit and the headline
+    statistics, and counted; the all-samples numbers are reported alongside.
     """
     rows = []
     for ws in range(int(df["step"].min()), int(df["step"].max()) + 1, BEARING_WINDOW_STEPS):
@@ -390,6 +398,12 @@ def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
         A = fit_affine(q[["x_m", "y_m"]].to_numpy(), q[["u", "v"]].to_numpy())
         pred = q[["x_m", "y_m"]].to_numpy() @ A[:, :2].T + A[:, 2]
         e = q[["u", "v"]].to_numpy() - pred
+        inside = (
+            (pred[:, 0] >= 0)
+            & (pred[:, 0] < frame_wh[0])
+            & (pred[:, 1] >= 0)
+            & (pred[:, 1] < frame_wh[1])
+        )
         m = HELMET_WIDTH_M / q["w_px"].to_numpy()
         # image-u direction on the field, for the pad-offset model
         g = A[0, :2] / np.linalg.norm(A[0, :2])
@@ -405,13 +419,15 @@ def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
                 bear_face_u=face_u,
                 bear_side_u=side_u,
                 bear_window=ws,
+                bear_ref_offframe=~inside,
             )
         )
     if not rows:
         return {"error": "no window with enough verified players"}, df.iloc[0:0]
     out = pd.concat(rows, ignore_index=True)
     X = np.column_stack([np.ones(len(out)), out["bear_face_u"], out["bear_side_u"]])
-    coef, *_ = np.linalg.lstsq(X, out["bear_across_u"].to_numpy(), rcond=None)
+    ok = ~out["bear_ref_offframe"].to_numpy()
+    coef, *_ = np.linalg.lstsq(X[ok], out["bear_across_u"].to_numpy()[ok], rcond=None)
     out["bear_across_u_scatter"] = out["bear_across_u"] - X @ coef
     axis = "y_m" if view == "Sideline" else "x_m"
     w_rel = []
@@ -423,7 +439,8 @@ def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
     w_rel = np.concatenate(w_rel) if w_rel else np.zeros(0)
     info = {
         "windows": int(out["bear_window"].nunique()),
-        "samples": int(len(out)),
+        "samples": int(ok.sum()),
+        "samples_ref_offframe": int((~ok).sum()),
         "pad_offset_u": {"mean_m": float(coef[0]), "facing_m": float(np.hypot(coef[1], coef[2]))},
         "helmet_width_px_median": float(out["w_px"].median()),
         "depth_axis": axis,
@@ -434,7 +451,9 @@ def analyse_bearing(df: pd.DataFrame, view: str) -> tuple[dict, pd.DataFrame]:
     return info, out
 
 
-def bearing_summary(d: pd.DataFrame) -> dict:
+def bearing_summary(d_all: pd.DataFrame) -> dict:
+    off = d_all["bear_ref_offframe"].astype(bool)
+    d = d_all[~off]
     au, aus, av = d["bear_across_u"], d["bear_across_u_scatter"], d["bear_across_v"]
     av_c = av - av.groupby([d["play"], d["view"], d["track"]]).transform("mean")
     out = {
@@ -447,6 +466,14 @@ def bearing_summary(d: pd.DataFrame) -> dict:
             "across_v_rms_raw": rms(av),
             "across_v_rms_minus_track_mean": rms(av_c),
             "pixel_error_u_median_abs": float(np.median(np.abs(d["bear_e_u_px"]))),
+            "n_excluded_ref_offframe": int(off.sum()),
+            "tracks_excluded_ref_offframe": int(
+                d_all[off][["play", "view", "track"]].drop_duplicates().shape[0]
+            ),
+            "across_u_rms_after_pad_bias_all_samples": rms(d_all["bear_across_u_scatter"]),
+            "across_u_median_abs_after_pad_bias_all_samples": float(
+                np.median(np.abs(d_all["bear_across_u_scatter"]))
+            ),
         },
         "by_width": [],
     }
@@ -596,7 +623,8 @@ def plot_detection(det: dict, path: Path):
                 color=INK,
             )
     ax.set_xticks(x, [f"{n} px\n(n={bw[n]['n_gt']})" for n in names])
-    ax.set_ylim(0, 1.08)
+    ax.set_ylim(0, 1.22)  # headroom above the bars for the legend
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
     ax.set_ylabel("fraction", color=INK2)
     ax.set_title(
         f"Detection on held-out test games, conf {det['deploy_conf']:.2f}, IoU 0.5",
@@ -604,7 +632,7 @@ def plot_detection(det: dict, path: Path):
         fontsize=11,
         loc="left",
     )
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.legend(frameon=False, fontsize=9, loc="upper center", ncol=2)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -732,9 +760,13 @@ def plot_position_time(summ: dict, path: Path, title: str):
 
 
 def plot_pr(curves: dict, op: tuple, path: Path, title: str, note: str):
+    import textwrap
+
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(7, 4.6), facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(9, 4.8), facecolor=SURFACE)
+    # fixed layout: plot left, legend in the right margin, wrapped note underneath
+    fig.subplots_adjust(left=0.08, right=0.66, top=0.9, bottom=0.25)
     style(ax)
     for (prox, pts), col in zip(curves.items(), (C1, C2, C3), strict=False):
         r = [p["recall"] for p in pts]
@@ -776,9 +808,15 @@ def plot_pr(curves: dict, op: tuple, path: Path, title: str, note: str):
     ax.set_xlim(0, 1)
     ax.set_ylim(0, max(0.05, ax.get_ylim()[1]))
     ax.set_title(title, color=INK, fontsize=11, loc="left")
-    ax.text(0.01, -0.2, note, transform=ax.transAxes, fontsize=8, color=INK2)
-    ax.legend(frameon=False, fontsize=8, loc="upper right")
-    fig.tight_layout()
+    fig.text(0.08, 0.03, textwrap.fill(note, 130), fontsize=8, color=INK2, va="bottom")
+    ax.legend(
+        frameon=False,
+        fontsize=8,
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1.0),
+        title="labels on points: dV threshold (m/s)",
+        title_fontsize=8,
+    )
     fig.savefig(path, dpi=130)
     plt.close(fig)
 
@@ -857,7 +895,11 @@ def main() -> None:
             info, df = analyse_positions(rows, meta.width, args.hfov) if len(rows) else ({}, rows)
             if len(df):
                 pos_frames.append(df)
-            cinfo, cdf = analyse_bearing(df, view) if len(df) else ({"error": "no samples"}, df)
+            cinfo, cdf = (
+                analyse_bearing(df, view, (meta.width, meta.height))
+                if len(df)
+                else ({"error": "no samples"}, df)
+            )
             if len(cdf):
                 cal_frames.append(cdf)
 
@@ -935,7 +977,9 @@ def main() -> None:
             cal_df.to_csv(args.out / "position_samples_bearing.csv", index=False)
             res["position"]["bearing"] = bearing_summary(cal_df)
             plot_bearing(
-                cal_df, res["position"]["bearing"], args.out / "position_across_ray_vs_width.png"
+                cal_df[~cal_df["bear_ref_offframe"].astype(bool)],
+                res["position"]["bearing"],
+                args.out / "position_across_ray_vs_width.png",
             )
         plot_position_time(
             res["position"]["rigid_assumed_fov"],
@@ -1070,7 +1114,10 @@ def render_bearing(r: dict, c: dict) -> list[str]:
         "across-ray error in metres. The helmet-vs-pad offset is modelled along each "
         "player's facing direction projected on the image horizontal and removed as bias. "
         "Vertical residuals also contain the helmet-vs-pad height difference and are shown "
-        "separately with each track's mean removed.",
+        "separately with each track's mean removed. Samples whose NGS position maps outside "
+        "the image cannot be the helmet they were paired with (the helmet->player reference "
+        "is a model output); they are excluded from the headline numbers, counted, and the "
+        "all-samples figures are shown too.",
         "",
         "| play | view | windows | samples | helmet px | pad bias: mean, facing (m) | "
         "corr(1/w, depth axis) | width jitter about 1 s mean |",
@@ -1100,6 +1147,11 @@ def render_bearing(r: dict, c: dict) -> list[str]:
         f"| vertical, RMS about each track's mean | {f3(o['across_v_rms_minus_track_mean'])} |",
         f"| (pixel error, horizontal, median abs) | {f3(o['pixel_error_u_median_abs'], 1)} px |",
         f"| samples | {o['n']} |",
+        f"| excluded: NGS position maps outside the image (impossible reference pair) | "
+        f"{o['n_excluded_ref_offframe']} samples, {o['tracks_excluded_ref_offframe']} tracks |",
+        f"| all samples incl. those: RMS / median abs, pad bias removed | "
+        f"{f3(o['across_u_rms_after_pad_bias_all_samples'])} / "
+        f"{f3(o['across_u_median_abs_after_pad_bias_all_samples'])} |",
         "",
         "| helmet width (px) | n | across-h RMS (m) | across-h median abs (m) | "
         "across-v RMS about track mean (m) | pixel RMS (h) |",

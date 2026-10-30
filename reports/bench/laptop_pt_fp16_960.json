@@ -1,0 +1,110 @@
+{
+  "tag": "laptop_pt_fp16_960",
+  "host": "leminhloc-laptop",
+  "machine": "x86_64",
+  "device": "0",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "driver": "595.99.02",
+    "sm_clock_mhz_before": "1095",
+    "sm_clock_max_mhz": "3090",
+    "pstate_before": "P4",
+    "temp_c_before": "50",
+    "power_w_before": "13.20",
+    "power_limit_w": "[N/A]",
+    "on_ac_power": true
+  },
+  "sm_clock_mhz_during": [
+    2565,
+    2565,
+    2385,
+    2407,
+    2490,
+    2475,
+    2475,
+    2362,
+    2467,
+    2467
+  ],
+  "sm_clock_below_90pct": true,
+  "weights": "runs/detect/helmet_y11s_960/weights/best.pt",
+  "format": "pt",
+  "precision": "fp16",
+  "imgsz": 960,
+  "video": "data/raw/nfl-impact-detection/train/57583_000082_Endzone.mp4",
+  "video_fps": 59.94,
+  "video_size": [
+    1280,
+    720
+  ],
+  "warmup": 20,
+  "iters": 200,
+  "stages": {
+    "decode": {
+      "p50_ms": 0.709,
+      "p95_ms": 0.975
+    },
+    "preprocess": {
+      "p50_ms": 1.116,
+      "p95_ms": 2.334
+    },
+    "inference": {
+      "p50_ms": 2.973,
+      "p95_ms": 6.904
+    },
+    "postprocess": {
+      "p50_ms": 0.574,
+      "p95_ms": 1.274
+    },
+    "track": {
+      "p50_ms": 0.894,
+      "p95_ms": 2.225
+    }
+  },
+  "per_frame_sum_p50_ms": 6.266,
+  "per_frame_sum_p95_ms": 13.616,
+  "wall_per_frame_p50_ms": 6.743,
+  "wall_per_frame_p95_ms": 14.727,
+  "wall_fps_mean": 123.07,
+  "measure": {
+    "total_ms": 433.71,
+    "frames": 220,
+    "amortised_ms_per_frame": 1.971,
+    "candidates": 162,
+    "note": "batch step over the clip; amortised, not a per-frame latency"
+  },
+  "fps_p50_incl_measure": 114.76,
+  "realtime_at_source_fps": true,
+  "p50_total_stage_sum_ms": 8.237,
+  "env": {
+    "python": "3.11.17",
+    "host": "leminhloc-laptop",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "capability": [
+      12,
+      0
+    ],
+    "ultralytics": "8.4.193"
+  },
+  "git": {
+    "commit": "e58f8d7348fb3c560de63b987df4bcc415468f1c",
+    "dirty": true,
+    "diff_sha256": "aa3a0906a9e435f94a9f0138c938e920af6fcd2d2761dc7275e76f15c26e0f4e",
+    "untracked": [
+      "reports/accuracy.json",
+      "reports/accuracy.md",
+      "reports/benchmarks.md",
+      "reports/contact_pr.png",
+      "reports/detection_by_width.png",
+      "reports/impact_labels_pr.png",
+      "reports/position_across_ray_vs_width.png",
+      "reports/position_error_vs_range.png",
+      "reports/position_error_vs_range_fitted_depth.png",
+      "reports/position_error_vs_time.png",
+      "scripts/bench.py"
+    ]
+  },
+  "note": "RTX 5060 laptop, PyTorch FP16, final best.pt"
+}

@@ -1,11 +1,16 @@
 """Train the single-class helmet detector with Ultralytics YOLO.
 
     python scripts/train_detector.py [--name helmet_y11s_960] [--epochs 60] [--batch 16]
+    python scripts/train_detector.py --name helmet_y11s_960 --resume --note "why"
 
 Trains on the train split only; Ultralytics uses the val split (held-out games) to pick
 best.pt. The test split (other held-out games) is never touched here.
 On CUDA OOM the batch is halved and training restarts from scratch, and that is logged.
 Writes runs/detect/<name>/provenance.json with dataset hashes, git state and environment.
+
+--resume continues an interrupted run from its weights/last.pt (same epochs, batch, data and
+optimizer state; Ultralytics' own resume) and appends the restart to provenance.json under
+"resumes". Example: a laptop suspend lost the CUDA context mid-epoch and the trainer hung.
 """
 
 from __future__ import annotations
@@ -49,6 +54,36 @@ def is_oom(e: BaseException) -> bool:
     return isinstance(e, torch.OutOfMemoryError) or "out of memory" in str(e).lower()
 
 
+def resume(run_dir: Path, args, YOLO) -> None:
+    last = run_dir / "weights/last.pt"
+    prov_path = run_dir / "provenance.json"
+    if not last.exists() or not prov_path.exists():
+        raise SystemExit(f"nothing to resume: need {last} and {prov_path}")
+    prov = json.loads(prov_path.read_text())
+    ckpt = torch.load(last, map_location="cpu", weights_only=False)
+    entry = {
+        "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "from_checkpoint": str(last),
+        "last_completed_epoch": int(ckpt["epoch"]) + 1,  # stored 0-based
+        "checkpoint_sha256": sha256_file(last),
+        "git": git_state(ROOT),
+        "env": environment(),
+        "note": args.note,
+    }
+    del ckpt
+    prov.setdefault("resumes", []).append(entry)
+    prov_path.write_text(json.dumps(prov, indent=2))
+    print(f"resuming {run_dir.name} after epoch {entry['last_completed_epoch']}")
+    model = YOLO(str(last))
+    model.train(resume=True)
+    used = model.trainer.batch_size
+    entry["batch_used"] = used
+    entry["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    prov["finished"] = entry["finished"]
+    prov_path.write_text(json.dumps(prov, indent=2))
+    print(f"run: {run_dir}\nbatch used: {used}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--data", type=Path, default=ROOT / "data/yolo/dataset.yaml")
@@ -63,6 +98,7 @@ def main() -> None:
     ap.add_argument("--fraction", type=float, default=1.0, help="train on a subset (smoke test)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--note", default="", help="free text stored in provenance.json")
+    ap.add_argument("--resume", action="store_true", help="continue <name> from last.pt")
     args = ap.parse_args()
 
     require_gpu()
@@ -70,6 +106,9 @@ def main() -> None:
 
     project = ROOT / "runs/detect"
     run_dir = project / args.name
+    if args.resume:
+        resume(run_dir, args, YOLO)
+        return
     if run_dir.exists():
         raise SystemExit(f"{run_dir} exists; pick a new --name so runs stay traceable")
 
