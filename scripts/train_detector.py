@@ -62,6 +62,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--fraction", type=float, default=1.0, help="train on a subset (smoke test)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--note", default="", help="free text stored in provenance.json")
     args = ap.parse_args()
 
     require_gpu()
