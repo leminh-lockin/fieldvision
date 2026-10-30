@@ -31,23 +31,32 @@ def iou_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def match(gt: np.ndarray, pred: np.ndarray, scores: np.ndarray, iou_thr: float) -> np.ndarray:
+    """Per-GT matched prediction score (-1 if unmatched); see `match_both`."""
+    return match_both(gt, pred, scores, iou_thr)[0]
+
+
+def match_both(
+    gt: np.ndarray, pred: np.ndarray, scores: np.ndarray, iou_thr: float
+) -> tuple[np.ndarray, np.ndarray]:
     """Greedy, highest score first, one prediction per GT.
 
-    Returns, for each GT box, the score of the prediction matched to it (or -1 if none).
-    Because each prediction picks its best free GT in score order, the matching at any
-    confidence threshold t is the prefix of predictions with score >= t, so
-    `matched_score >= t` gives exactly the TP set at threshold t.
+    Returns (per-GT matched score or -1, per-prediction matched flag). Because each
+    prediction picks its best free GT in score order, the matching at any confidence
+    threshold t is the prefix of predictions with score >= t: `matched_score >= t` is
+    exactly the TP set at t, and a prediction's flag holds at every threshold it passes.
     """
     out = np.full(len(gt), -1.0)
+    pred_tp = np.zeros(len(pred), bool)
     if len(gt) == 0 or len(pred) == 0:
-        return out
+        return out, pred_tp
     ious = iou_matrix(pred, gt)
     for i in np.argsort(-scores, kind="stable"):
         cand = np.where(out < 0, ious[i], -1.0)
         j = int(np.argmax(cand))
         if cand[j] >= iou_thr:
             out[j] = scores[i]
-    return out
+            pred_tp[i] = True
+    return out, pred_tp
 
 
 @dataclass
@@ -60,19 +69,21 @@ class Accumulator:
         self.gt_width: list[np.ndarray] = []
         self.gt_score: list[np.ndarray] = []
         self.pred_score: list[np.ndarray] = []
-        self.pred_tp_score: list[np.ndarray] = []  # matched scores, for precision
+        self.pred_width: list[np.ndarray] = []
+        self.pred_tp: list[np.ndarray] = []
 
     def add(self, gt: np.ndarray, pred: np.ndarray, scores: np.ndarray) -> None:
         gt = np.asarray(gt, float).reshape(-1, 4)
         pred = np.asarray(pred, float).reshape(-1, 4)
         scores = np.asarray(scores, float).reshape(-1)
-        m = match(gt, pred, scores, self.iou_thr)
+        m, ptp = match_both(gt, pred, scores, self.iou_thr)
         # Labels store 6-decimal normalised coords, so a 20 px box decodes as 19.9994 px;
         # round so integer widths land in the intended bucket.
         self.gt_width.append(np.round(gt[:, 2] - gt[:, 0], 2))
         self.gt_score.append(m)
         self.pred_score.append(scores)
-        self.pred_tp_score.append(m[m >= 0])
+        self.pred_width.append(np.round(pred[:, 2] - pred[:, 0], 2))
+        self.pred_tp.append(ptp)
 
     def _cat(self, xs: list[np.ndarray]) -> np.ndarray:
         return np.concatenate(xs) if xs else np.zeros(0)
@@ -91,12 +102,23 @@ class Accumulator:
             "precision": tp / n_pred if n_pred else float("nan"),
             "by_width": {},
         }
+        ps, pw = self._cat(self.pred_score), self._cat(self.pred_width)
+        ptp = self._cat(self.pred_tp).astype(bool)
+        keep = ps >= conf
         for name, lo, hi in WIDTH_BUCKETS:
             sel = (w >= lo) & (w < hi)
             n = int(sel.sum())
+            psel = keep & (pw >= lo) & (pw < hi)
+            npred = int(psel.sum())
+            rec = float(found[sel].mean()) if n else float("nan")
+            prec = float(ptp[psel].mean()) if npred else float("nan")
+            f1 = 2 * prec * rec / (prec + rec) if n and npred and prec + rec > 0 else float("nan")
             res["by_width"][name] = {
                 "n_gt": n,
-                "recall": float(found[sel].mean()) if n else float("nan"),
+                "recall": rec,
+                "n_pred": npred,
+                "precision": prec,  # by PREDICTED box width
+                "f1": f1,
             }
         return res
 

@@ -54,5 +54,25 @@ for f in train_labels.csv train_player_tracking.csv train_video_metadata.csv; do
     fi
 done
 
+# --- validation plays (scripts/validate.py): baseline helmet->player boxes + 4 plays' videos.
+# The first 4 plays in sorted order of train_video_metadata.csv; ~5 MB per video.
+if [[ ! -f "$CONTACT/train_baseline_helmets.csv" ]]; then
+    "$KAGGLE" competitions download -c nfl-player-contact-detection -f train_baseline_helmets.csv -p "$CONTACT"
+    unzip -q -o "$CONTACT/train_baseline_helmets.csv.zip" -d "$CONTACT" && rm -f "$CONTACT/train_baseline_helmets.csv.zip"
+fi
+mkdir -p "$CONTACT/train"
+for play in 58168_003392 58172_003247 58173_003606 58174_001792; do
+    for view in Endzone Sideline; do
+        f="${play}_${view}.mp4"
+        [[ -f "$CONTACT/train/$f" ]] && continue
+        tmp="$(mktemp -d)"
+        "$KAGGLE" competitions download -c nfl-player-contact-detection -f "train/$f" -p "$tmp"
+        # the CLI nests the path and zips the file
+        z="$(find "$tmp" -name "$f.zip" -o -name "$f" | head -1)"
+        if [[ "$z" == *.zip ]]; then unzip -q -o "$z" -d "$CONTACT/train"; else mv "$z" "$CONTACT/train/"; fi
+        rm -rf "$tmp"
+    done
+done
+
 echo "Done. Contents of $RAW:"
 du -sh "$RAW"/*

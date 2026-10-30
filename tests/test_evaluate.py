@@ -39,9 +39,14 @@ def test_accumulator_recall_by_width():
     r = acc.at(0.5)
     assert r["n_gt"] == 3 and r["tp"] == 1 and r["n_pred"] == 2
     assert r["recall"] == pytest.approx(1 / 3) and r["precision"] == pytest.approx(0.5)
-    assert r["by_width"]["<20"] == {"n_gt": 1, "recall": 0.0}
-    assert r["by_width"]["20-40"] == {"n_gt": 1, "recall": 1.0}
-    assert r["by_width"][">80"] == {"n_gt": 1, "recall": 0.0}
+    bw = r["by_width"]
+    assert (bw["<20"]["n_gt"], bw["<20"]["recall"]) == (1, 0.0)
+    assert (bw["20-40"]["n_gt"], bw["20-40"]["recall"]) == (1, 1.0)
+    assert (bw[">80"]["n_gt"], bw[">80"]["recall"]) == (1, 0.0)
+    # precision is bucketed by PREDICTED width: at conf 0.5 the kept predictions are the
+    # 30 px TP and the 10 px false positive
+    assert (bw["20-40"]["n_pred"], bw["20-40"]["precision"]) == (1, 1.0)
+    assert (bw["<20"]["n_pred"], bw["<20"]["precision"]) == (1, 0.0)
     assert r["by_width"][">30"]["n_gt"] == 1  # exactly 30 px is not ">30"
     assert acc.at(0.3)["by_width"][">80"]["recall"] == 1.0
     assert np.isnan(acc.at(0.5)["by_width"]["40-80"]["recall"])

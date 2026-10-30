@@ -7,3 +7,5 @@ __pycache__/
 .pytest_cache/
 weights/
 *.pt
+reports/cache/
+reports/*.csv
