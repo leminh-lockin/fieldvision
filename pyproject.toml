@@ -12,6 +12,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6", "kaggle>=1.7"]
+# torch/torchvision must come from the cu128 index for sm_120 (RTX 50xx): `make install-gpu`.
+train = ["ultralytics>=8.4"]
 
 [build-system]
 requires = ["hatchling"]
