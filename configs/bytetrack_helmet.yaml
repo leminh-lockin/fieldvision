@@ -1,0 +1,17 @@
+# Ultralytics ByteTrack, tuned for small helmets at 60 fps. Stock tracker, config only.
+# Compared on a TRAINING-game clip (57992_000301_Endzone) against identity labels:
+#                         tracks  ID switches  same ID after gap of 1-5 fr   6-15 fr
+#   stock bytetrack.yaml     186          144                 38/74 (51%)   6/27 (22%)
+#   this file                145          168                 46/65 (71%)  13/23 (57%)
+#   fuse off, match 0.8      169          173                 43/61 (70%)   8/23 (35%)
+#   + high 0.15, low 0.05    142          270                 29/46 (63%)   7/21 (33%)
+# (epoch-3 detector; re-check after training.) More switches is the cost: delta-V fits
+# carry residuals so a switch inside a fit window is rejected downstream.
+tracker_type: bytetrack
+track_high_thresh: 0.25 # first-stage (and lost-track re-association) detection score
+track_low_thresh: 0.1 # second-stage score; analyze_video feeds detections from conf 0.1
+new_track_thresh: 0.25
+track_buffer: 60 # FRAMES: 1.0 s at 60 fps (stock 30 = 0.5 s)
+match_thresh: 0.9 # accept IoU >= 0.1: a 20 px helmet moving 5 px/frame drops IoU fast
+fuse_score: False # stock True multiplies IoU by detection score, which drops weak
+#                   detections of small, partly occluded helmets out of association
