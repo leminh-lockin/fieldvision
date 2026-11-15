@@ -46,8 +46,16 @@ runtime uses a stream copy of whole segments, so the clip may start up to 1 s ea
 **Tag-seeded detector.** `--detector tags` makes boxes from full-frame AprilTag detection, for
 the bench and for tests without a trained model. Limits: it loses fully occluded helmets, so
 the pileup "lost orientation during contact" case needs the real detector; its boxes jump when
-tags appear or disappear, which can raise linear-Δv triggers; full-frame detection is about
-35 ms per frame on the laptop CPU, so it cannot keep up in threaded 120 fps mode.
+tags appear or disappear, which can raise linear-Δv triggers; full-frame detection takes 35–85 ms per frame on the laptop CPU, so in threaded 120 fps
+mode it runs on about 1 frame in 16. Boxes in between are then Kalman predictions, and the
+box-based linear-Δv trigger fires falsely (seen in C++ threaded replay). The linear trigger
+assumes the detector runs every frame or every 2nd frame, as the spec plans for the TensorRT
+detector.
+
+**Tracker snapshots.** In threaded mode the detector can be ahead of the pose path. The
+tracker keeps snapshots after each update, and the pose path predicts boxes from the latest
+snapshot at or before its own frame time, never backwards. Without this, threaded replay lost
+the tags around an impact.
 
 **Impact classifier.** (2+1)D ResNet-18 from scratch on NFL Impact Detection clips
 (9×96×96, split by game, negatives oversampled near impacts and contacts). It only confirms

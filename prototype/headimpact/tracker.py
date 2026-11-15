@@ -15,6 +15,7 @@ descending IoU instead of the Hungarian solver (same result for separated helmet
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -140,6 +141,9 @@ class ByteTracker:
         self.tracks: list[STrack] = []
         self._next = 1
         self.t = None
+        # (t, [(track_id, x, P, t_kf)]) after each update: the pose path may be BEHIND the
+        # detector (threaded mode), and must predict from the state at or before its frame.
+        self.history: deque = deque(maxlen=256)
 
     def _assign(self, tracks, boxes, thresh):
         if not tracks or len(boxes) == 0:
@@ -184,6 +188,8 @@ class ByteTracker:
                 self._next += 1
                 self.tracks.append(tr)
         self.tracks = [tr for tr in self.tracks if tr.state != "removed"]
+        self.history.append((t, [(tr.track_id, tr.kf.x.copy(), tr.kf.P.copy(), tr.kf.t)
+                                 for tr in self.active()]))
         return self.active()
 
     def _hit(self, tr, box, score, t):
@@ -199,8 +205,23 @@ class ByteTracker:
         return [tr for tr in self.tracks if tr.state == "tracked" and tr.activated]
 
     def predict(self, t: float) -> list[tuple[int, np.ndarray]]:
-        """Boxes of active tracks at time t, without changing the tracker."""
-        return [(tr.track_id, tr.box_at(t)) for tr in self.active()]
+        """Boxes of active tracks at time t, without changing the tracker: propagated from
+        the latest detector update at or before t (never extrapolated backwards)."""
+        if not self.history or self.history[-1][0] <= t:
+            return [(tr.track_id, tr.box_at(t)) for tr in self.active()]
+        snap = None
+        for ts, s in reversed(self.history):
+            if ts <= t:
+                snap = s
+                break
+        if snap is None:
+            snap = self.history[0][1]
+        out = []
+        for tid, x, P, tk in snap:
+            kf = KalmanBox.__new__(KalmanBox)
+            kf.x, kf.P, kf.t = x, P, tk
+            out.append((tid, xyah_to_xyxy(kf.predicted(t)[0])))
+        return out
 
     def get(self, track_id):
         for tr in self.tracks:

@@ -1,5 +1,6 @@
 // ByteTrack, time-based. Port of prototype/headimpact/tracker.py (same constants).
 #pragma once
+#include <deque>
 #include <map>
 #include <vector>
 
@@ -36,6 +37,8 @@ class ByteTracker {
                                           double thresh, std::vector<int>& un_t, std::vector<int>& un_d) const;
   TrackerParams p_;
   std::vector<Track> tracks_;
+  // snapshots after each update: the pose path may be behind the detector (threaded)
+  std::deque<std::pair<double, std::vector<Track>>> history_;
   int next_ = 1;
 };
 }  // namespace hi

@@ -110,11 +110,26 @@ void ByteTracker::update(const std::vector<Detection>& dets, double t) {
   tracks_.erase(std::remove_if(tracks_.begin(), tracks_.end(),
                                [&](const Track& tr) { return tr.lost && t - tr.t_last > p_.buffer_s; }),
                 tracks_.end());
+  std::vector<Track> snap;
+  for (const auto& tr : tracks_)
+    if (!tr.lost) snap.push_back(tr);
+  history_.emplace_back(t, std::move(snap));
+  while (history_.size() > 256) history_.pop_front();
 }
 
 std::vector<std::pair<int, Box>> ByteTracker::predict(double t) const {
+  // propagate from the latest update at or before t; never extrapolate backwards
+  const std::vector<Track>* src = &tracks_;
+  if (!history_.empty() && history_.back().first > t) {
+    src = &history_.front().second;
+    for (auto it = history_.rbegin(); it != history_.rend(); ++it)
+      if (it->first <= t) {
+        src = &it->second;
+        break;
+      }
+  }
   std::vector<std::pair<int, Box>> out;
-  for (const auto& tr : tracks_) {
+  for (const auto& tr : *src) {
     if (tr.lost) continue;
     V8 x;
     M8 P;
