@@ -1,0 +1,13 @@
+# REAL NFL footage demo (tools/nfl_session.py): broadcast video has no tags, so the
+# rotation and lost-orientation rules are OFF; only box-based linear / contact triggers run.
+# T_dv chosen on the tuning clips (57583_000082, 57679_003316), NOT on the demo clips:
+# box-only dv separates impacts poorly on broadcast video (T=8: 11% recall, 5% of background
+# windows fire; T=4: 63% / 38%), so contact (proximity + dv > 4) carries most of the recall.
+version: thresholds@nfl-demo
+rotation: {T_omega_rad_s: null, T_domega_rad_s: null, T_high_rad_s: null, window_s: 0.1, delta_window_s: 0.03}
+linear: {T_dv_widths_per_s: 8.0, fit_window_s: 0.1, exclude_s: 0.017}
+contact: {centre_distance_widths: 1.2, T_dv_widths_per_s: 4.0}
+lost_orientation: {min_unknown_frames: null}
+classifier: {T_positive: null, T_negative: null}
+decision: {post_window_s: 0.3}
+dedup: {per_track_s: 0.5, cross_camera_s: 0.05}

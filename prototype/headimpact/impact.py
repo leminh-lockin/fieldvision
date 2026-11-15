@@ -92,6 +92,7 @@ class TrackKinematics:
         self.open: dict | None = None
         self.helmet_id = None
         self.last_k = -1
+        self.smoothed_k = -1
         self.keep = int(2.5 * fps)
         self.max_w = float(kin.get("max_omega_rad_s", 120.0))  # faster = not physical
         self.on_omega = None  # callback(track, frame_k, frame_k+1) when omega is known
@@ -118,6 +119,7 @@ class TrackKinematics:
         self._absorb(self.sm.flush())
         for k in list(self.frames):  # frames the smoother never emitted: unknown
             self.frames[k].smoothed = True
+        self.smoothed_k = self.last_k
 
     def _absorb(self, samples):
         for s in samples:
@@ -128,6 +130,7 @@ class TrackKinematics:
             f = self.frames[k]
             f.q = s.q
             f.smoothed = True
+            self.smoothed_k = max(self.smoothed_k, k)
             p = self.frames.get(k - 1)
             if p is not None and p.q is not None and f.q is not None:
                 q1 = quat.same_hemisphere(f.q, p.q)
@@ -137,9 +140,10 @@ class TrackKinematics:
 
     # -- evaluation ----------------------------------------------------------------------
     def _ready(self, k):
+        # Smoothed output arrives in order, so "smoothed up to `need`" is enough; the frame
+        # `need` itself may be missing (the tracker dropped the helmet for a few frames).
         need = k + max(self.n_d + 1, self.n_fit + self.n_ex)
-        f = self.frames.get(need)
-        return f is not None and f.smoothed or (need > self.last_k and self._done)
+        return self.smoothed_k >= need or self._done
 
     _done = False
 
@@ -148,6 +152,10 @@ class TrackKinematics:
         f = fr[k]
         m = {"t_ns": f.t_ns, "w": None, "dw": None, "dv": None, "prox": f.prox,
              "known": f.q is not None, "other": f.other}
+        run, j = 0, k
+        while j in fr and fr[j].q is None and run < 1000:
+            run, j = run + 1, j - 1
+        m["unknown_run"] = run
         if f.w is not None and np.linalg.norm(f.w) <= self.max_w:
             m["w"] = float(np.linalg.norm(f.w))
         def ok(j):
@@ -186,7 +194,8 @@ class TrackKinematics:
         t_cdv = T.get("contact.T_dv_widths_per_s")
         if m["prox"] and t_cdv is not None and m["dv"] is not None and m["dv"] > t_cdv:
             tr.append("contact")
-        if m["prox"] and not m["known"]:
+        n_lost = T.get("lost_orientation.min_unknown_frames")  # null = rule off (no tags)
+        if m["prox"] and n_lost is not None and m["unknown_run"] >= n_lost:
             tr.append("lost_orientation")
         if m["prox"] and not prev_prox and not tr:
             tr.append("proximity")  # logged as Low unless something else fires

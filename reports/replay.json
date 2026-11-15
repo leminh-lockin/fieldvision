@@ -8,7 +8,7 @@
       "omega_median_rel": null,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 110.21,
+      "throughput_fps": 108.26,
       "seconds": 0.6
     },
     "nods": {
@@ -19,8 +19,8 @@
       "omega_median_rel": 0.08760370664305667,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 136.29,
-      "seconds": 1.4
+      "throughput_fps": 121.65,
+      "seconds": 1.6
     },
     "impact_25": {
       "recall": 1.0,
@@ -30,7 +30,7 @@
       "omega_median_rel": 0.04805261811761439,
       "tag_coverage": 1.0,
       "high_events": 1,
-      "throughput_fps": 155.72,
+      "throughput_fps": 149.63,
       "seconds": 1.3
     },
     "impact_40": {
@@ -41,8 +41,8 @@
       "omega_median_rel": 0.027319576392135784,
       "tag_coverage": 1.0,
       "high_events": 1,
-      "throughput_fps": 143.38,
-      "seconds": 1.4
+      "throughput_fps": 118.82,
+      "seconds": 1.7
     },
     "collision": {
       "recall": 1.0,
@@ -52,8 +52,8 @@
       "omega_median_rel": 0.08129882250257162,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 95.27,
-      "seconds": 1.8
+      "throughput_fps": 81.68,
+      "seconds": 2.1
     },
     "pileup": {
       "recall": 1.0,
@@ -63,8 +63,8 @@
       "omega_median_rel": null,
       "tag_coverage": 0.8543046357615894,
       "high_events": 0,
-      "throughput_fps": 94.84,
-      "seconds": 1.8
+      "throughput_fps": 87.1,
+      "seconds": 2.0
     },
     "walk": {
       "recall": null,
@@ -74,8 +74,8 @@
       "omega_median_rel": 0.463822722099861,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 145.54,
-      "seconds": 1.7
+      "throughput_fps": 124.64,
+      "seconds": 2.0
     }
   },
   "details": {
@@ -83,7 +83,7 @@
       "session": "static",
       "frames": 60,
       "tag_coverage": 1.0,
-      "throughput_fps": 110.21,
+      "throughput_fps": 108.26,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -113,7 +113,7 @@
       "session": "nods",
       "frames": 180,
       "tag_coverage": 1.0,
-      "throughput_fps": 136.29,
+      "throughput_fps": 121.65,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -146,7 +146,7 @@
       "session": "impact_25",
       "frames": 192,
       "tag_coverage": 1.0,
-      "throughput_fps": 155.72,
+      "throughput_fps": 149.63,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -188,7 +188,7 @@
       "session": "impact_40",
       "frames": 192,
       "tag_coverage": 1.0,
-      "throughput_fps": 143.38,
+      "throughput_fps": 118.82,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -230,7 +230,7 @@
       "session": "collision",
       "frames": 168,
       "tag_coverage": 0.9404761904761905,
-      "throughput_fps": 95.27,
+      "throughput_fps": 81.68,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -295,7 +295,7 @@
       "session": "pileup",
       "frames": 168,
       "tag_coverage": 0.8095238095238095,
-      "throughput_fps": 94.84,
+      "throughput_fps": 87.1,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -354,7 +354,7 @@
       "session": "walk",
       "frames": 240,
       "tag_coverage": 1.0,
-      "throughput_fps": 145.54,
+      "throughput_fps": 124.64,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {

@@ -102,6 +102,7 @@ void TrackKinematics::absorb(const std::vector<SmoothedSample>& ss) {
     F& f = fr_[k];
     f.q = s.q;
     f.smoothed = true;
+    smoothed_k_ = std::max(smoothed_k_, k);
     auto p = fr_.find(k - 1);
     if (p != fr_.end() && p->second.q && f.q) {
       const Quat q1 = same_hemisphere(*f.q, *p->second.q);
@@ -114,18 +115,24 @@ void TrackKinematics::absorb(const std::vector<SmoothedSample>& ss) {
 void TrackKinematics::finish() {
   absorb(sm_.flush());
   for (auto& [k, f] : fr_) f.smoothed = true;
+  smoothed_k_ = last_k_;
 }
 
 bool TrackKinematics::ready(int64_t k) const {
+  // smoothed output arrives in order; frame `need` itself may be missing (track gap)
   const int64_t need = k + std::max(n_d_ + 1, n_fit_ + n_ex_);
-  auto it = fr_.find(need);
-  return (it != fr_.end() && it->second.smoothed) || (need > last_k_ && done_);
+  return smoothed_k_ >= need || done_;
 }
 
 TrackKinematics::M TrackKinematics::metric(int64_t k) const {
   M m;
   const F& f = fr_.at(k);
   m.prox = f.prox, m.known = f.q.has_value(), m.other = f.other;
+  for (int64_t j = k; m.unknown_run < 1000; --j) {
+    auto it = fr_.find(j);
+    if (it == fr_.end() || it->second.q) break;
+    ++m.unknown_run;
+  }
   auto okw = [&](int64_t j) {
     auto it = fr_.find(j);
     return it != fr_.end() && it->second.w && it->second.w->norm() <= max_w_;
@@ -171,7 +178,8 @@ std::vector<std::string> TrackKinematics::triggers(const M& m, bool prev_prox) c
   if (t_dv && m.dv && *m.dv > *t_dv) tr.push_back("linear");
   const auto t_cdv = thr_.get("contact.T_dv_widths_per_s");
   if (m.prox && t_cdv && m.dv && *m.dv > *t_cdv) tr.push_back("contact");
-  if (m.prox && !m.known) tr.push_back("lost_orientation");
+  const auto n_lost = thr_.get("lost_orientation.min_unknown_frames");  // null = rule off
+  if (m.prox && n_lost && m.unknown_run >= *n_lost) tr.push_back("lost_orientation");
   if (m.prox && !prev_prox && tr.empty()) tr.push_back("proximity");
   return tr;
 }

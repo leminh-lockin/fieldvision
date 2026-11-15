@@ -38,6 +38,7 @@ class TrackKinematics {
   struct M {
     std::optional<double> w, dw, dv;
     bool prox = false, known = false;
+    int unknown_run = 0;
     std::optional<int> other;
   };
   bool ready(int64_t k) const;
@@ -56,7 +57,7 @@ class TrackKinematics {
   std::map<int64_t, int64_t> t2k_;
   std::map<int64_t, M> met_;
   std::optional<int64_t> eval_k_;
-  int64_t last_k_ = -1;
+  int64_t last_k_ = -1, smoothed_k_ = -1;
   int n_d_, n_fit_, n_ex_, n_win_, n_post_;
   bool done_ = false;
   struct Open {
