@@ -1,0 +1,82 @@
+# Runtime tunables (not thresholds). Python prototype and C++ runtime read the same file.
+version: pipeline@v1
+
+camera:
+  fps: 120
+  width: 1280
+  height: 800
+  # Jetson MIPI capture (OV9281-class) and the NVENC rolling-segment branch.
+  gst_capture: >-
+    nvarguscamerasrc sensor-id={sensor_id} !
+    video/x-raw(memory:NVMM),width={width},height={height},framerate={fps}/1,format=NV12 !
+    tee name=t
+    t. ! queue max-size-buffers=4 leaky=downstream ! nvvidconv ! video/x-raw,format=GRAY8 ! appsink name=frames sync=false max-buffers=4 drop=false
+    t. ! queue max-size-buffers=30 ! nvv4l2h264enc bitrate=12000000 iframeinterval={fps} insert-sps-pps=true idrinterval={fps} !
+         h264parse ! splitmuxsink name=seg location={segment_dir}/seg_%05d.mp4 max-size-time=1000000000 max-files=10
+
+queues:            # bounded queues between threads
+  capture_to_detector: 2     # detector may DROP frames (tracker predicts in between)
+  capture_to_pose: 64        # pose NEVER drops: capture blocks / counter flags overload
+  pose_to_kinematics: 256
+  kinematics_to_events: 256
+
+detector:
+  backend: ultralytics       # ultralytics | tensorrt | oracle | tags
+  weights: runs/detect/helmet_y11s_960/weights/best.pt   # YOLO26n/s engine on the Jetson
+  imgsz: 640
+  conf: 0.1
+  stride: 1                  # run every Nth frame; 2 if it does not fit ~6 ms
+  half: true
+
+tracker:                     # ByteTrack
+  track_high_thresh: 0.25
+  track_low_thresh: 0.1
+  new_track_thresh: 0.25
+  match_thresh: 0.9          # 1 - IoU cost; accepts IoU >= 0.1
+  track_buffer_s: 1.0
+
+apriltag:
+  family: tag36h11
+  decimate: 1.0              # 1 for small tags
+  quad_sigma: 0.8            # slight blur helps noisy images
+  refine_edges: true
+  threads: 1                 # per worker; parallelism comes from the pose worker pool
+  min_decision_margin: 30.0  # reject weak decodes
+  crop_enlarge: 1.2          # helmet box enlarged by 20%
+  subpix_win: 2              # cornerSubPix half-window (px); 0 disables refinement
+  upsample_below_px: 120     # crops narrower than this are upscaled 2x before detection
+
+pose:
+  workers: 4                 # 3-4 of the 6 Orin Nano cores
+  max_reproj_px: 2.0         # quality gate
+  max_omega_rad_s: 120.0     # "impossible jump" gate between accepted poses
+  sigma_floor_px: 0.3        # corner noise floor used for the pose covariance
+
+kinematics:
+  lag_s: 0.250               # fixed-lag RTS smoother
+  accel_psd: 1.0e3           # angular-acceleration PSD of the constant-omega model, rad^2/s^3
+  maneuver_nis: 16.0         # NIS above this inflates process noise for that step
+  maneuver_scale: 400.0
+  omega0_sigma: 20.0         # rad/s prior on omega at track start
+  max_bridge_s: 0.025        # smoother bridges gaps up to this; longer = orientation unknown
+  gap_reset_s: 0.250         # longer gaps restart the filter
+  max_omega_rad_s: 120.0     # smoothed |omega| above this is not physical: treated as unknown
+
+events:
+  sqlite: data/events/events.sqlite
+  clip_dir: data/clips
+  segment_dir: data/segments
+  clip_pre_s: 2.0
+  clip_post_s: 2.0
+  segment_s: 1.0
+  keep_segments_s: 10.0
+  mqtt:
+    enabled: false
+    host: localhost
+    port: 1883
+    topic_alerts: impact/alerts
+    topic_clips: impact/clips
+    qos: 1
+
+monitor:
+  tegrastats_interval_ms: 1000

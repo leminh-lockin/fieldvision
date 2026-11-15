@@ -1,0 +1,37 @@
+# Impact trigger and scoring thresholds. NEVER hard-code these in code.
+#
+# The numeric trigger thresholds start EMPTY (null) on purpose: they are set from Phase 1
+# bench data with tools/tune_thresholds.py (recall first), not copied from papers.
+# A null threshold switches its trigger OFF and the pipeline logs a warning at start-up.
+# Bump `version` on every change; each event stores the version it ran with.
+version: thresholds@v0
+
+rotation:
+  T_omega_rad_s: null        # smoothed |omega| above this inside `window_s` opens a candidate
+  T_domega_rad_s: null       # delta-omega (|mean w after - mean w before|) above this opens one
+  T_high_rad_s: null         # rotation spike above this alone = High
+  window_s: 0.100            # spec: "inside a 100 ms window"
+  delta_window_s: 0.030      # spec: delta-omega = mean w in 30 ms after minus 30 ms before
+
+linear:
+  T_dv_widths_per_s: null    # change in helmet-centre image velocity, in helmet widths / s
+  fit_window_s: 0.050        # line fit each side of the candidate time
+  exclude_s: 0.010           # skipped contact interval around the candidate time
+
+contact:
+  centre_distance_widths: 1.2  # spec: centres within 1.2 helmet widths (or boxes overlap)
+  T_dv_widths_per_s: null      # "during a velocity change": dv needed for the contact trigger
+
+lost_orientation:
+  min_unknown_frames: 1      # orientation unknown at contact for >= this many frames -> review
+
+classifier:
+  T_positive: null           # classifier score >= this = "classifier positive" (High rule)
+  T_negative: null           # single-trigger Medium with score < this is downgraded to Low
+
+decision:
+  post_window_s: 0.300       # spec: post-impact decision window
+
+dedup:
+  per_track_s: 0.500         # one event per track per 500 ms
+  cross_camera_s: 0.050      # merge two-camera events with the same tag IDs within 50 ms

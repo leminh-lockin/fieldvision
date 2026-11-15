@@ -1,0 +1,14 @@
+# Replay regression suite (tools/replay.py). Synthetic sessions are rendered on demand into
+# data/sessions/synthetic/ (deterministic seeds); real recorded sessions are listed by path.
+# Add every bench / field session you record here: each becomes a regression test.
+thresholds: tests/sessions/thresholds_synthetic.yaml
+synthetic_dir: data/sessions/synthetic
+sessions:
+  - {name: static, scenario: static, seed: 1}
+  - {name: nods, scenario: nods, seed: 2, amp: 0.4, freq: 2.0}
+  - {name: impact_25, scenario: impact, seed: 3, d_omega: 25.0}
+  - {name: impact_40, scenario: impact, seed: 4, d_omega: 40.0}
+  - {name: collision, scenario: collision, seed: 5}
+  - {name: pileup, scenario: collision, seed: 6, occlude: true}
+  - {name: walk, scenario: walk, seed: 7}
+# - {name: bench_01, path: data/sessions/bench_01, thresholds: configs/thresholds.yaml, detector: tags}

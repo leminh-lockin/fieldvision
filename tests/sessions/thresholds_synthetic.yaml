@@ -1,0 +1,10 @@
+# Thresholds for SYNTHETIC test sessions only (tests/, tools/replay.py --synthetic).
+# Not for real use: real thresholds come from bench data via tools/tune_thresholds.py.
+version: thresholds@synthetic-test
+rotation: {T_omega_rad_s: 12.0, T_domega_rad_s: 8.0, T_high_rad_s: 20.0, window_s: 0.1, delta_window_s: 0.03}
+linear: {T_dv_widths_per_s: 12.0, fit_window_s: 0.05, exclude_s: 0.01}
+contact: {centre_distance_widths: 1.2, T_dv_widths_per_s: 6.0}
+lost_orientation: {min_unknown_frames: 1}
+classifier: {T_positive: 0.5, T_negative: 0.1}
+decision: {post_window_s: 0.3}
+dedup: {per_track_s: 0.5, cross_camera_s: 0.05}

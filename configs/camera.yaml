@@ -1,0 +1,11 @@
+# PLACEHOLDER intrinsics for a 1280x800 OV9281-class module with a ~6 mm lens.
+# NOT calibrated: run calibration/charuco_calibrate.py at the production resolution and
+# focus (target RMS < 0.5 px); it overwrites this file.
+name: cam0
+width: 1280
+height: 800
+fps: 120
+calibrated: false
+rms_px: null
+K: [[2000.0, 0.0, 640.0], [0.0, 2000.0, 400.0], [0.0, 0.0, 1.0]]
+dist: [0.0, 0.0, 0.0, 0.0, 0.0]

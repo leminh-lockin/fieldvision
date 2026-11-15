@@ -1,0 +1,387 @@
+{
+  "results": {
+    "static": {
+      "recall": null,
+      "false_triggers": 0,
+      "latency_algo_s_max": null,
+      "orientation_err_deg": 0.5834359191145182,
+      "omega_median_rel": null,
+      "tag_coverage": 1.0,
+      "high_events": 0,
+      "throughput_fps": 136.06,
+      "seconds": 0.5
+    },
+    "nods": {
+      "recall": null,
+      "false_triggers": 0,
+      "latency_algo_s_max": null,
+      "orientation_err_deg": 1.2156438549984148,
+      "omega_median_rel": 0.08760370664305667,
+      "tag_coverage": 1.0,
+      "high_events": 0,
+      "throughput_fps": 143.82,
+      "seconds": 1.3
+    },
+    "impact_25": {
+      "recall": 1.0,
+      "false_triggers": 0,
+      "latency_algo_s_max": 0.591666667,
+      "orientation_err_deg": 1.1129979316624294,
+      "omega_median_rel": 0.048011854410461116,
+      "tag_coverage": 1.0,
+      "high_events": 1,
+      "throughput_fps": 148.32,
+      "seconds": 1.3
+    },
+    "impact_40": {
+      "recall": 1.0,
+      "false_triggers": 0,
+      "latency_algo_s_max": 0.583333334,
+      "orientation_err_deg": 0.7121632346602623,
+      "omega_median_rel": 0.02736125969841571,
+      "tag_coverage": 1.0,
+      "high_events": 1,
+      "throughput_fps": 140.41,
+      "seconds": 1.4
+    },
+    "collision": {
+      "recall": 1.0,
+      "false_triggers": 0,
+      "latency_algo_s_max": 0.6000000000000001,
+      "orientation_err_deg": 1.2932004649201558,
+      "omega_median_rel": 0.08162590881875441,
+      "tag_coverage": 1.0,
+      "high_events": 0,
+      "throughput_fps": 95.19,
+      "seconds": 1.8
+    },
+    "pileup": {
+      "recall": 1.0,
+      "false_triggers": 0,
+      "latency_algo_s_max": 0.583333333,
+      "orientation_err_deg": 1.3934980157270738,
+      "omega_median_rel": null,
+      "tag_coverage": 0.8543046357615894,
+      "high_events": 0,
+      "throughput_fps": 84.87,
+      "seconds": 2.0
+    },
+    "walk": {
+      "recall": null,
+      "false_triggers": 0,
+      "latency_algo_s_max": null,
+      "orientation_err_deg": 1.0895716748210826,
+      "omega_median_rel": 0.4606737159476561,
+      "tag_coverage": 1.0,
+      "high_events": 0,
+      "throughput_fps": 135.1,
+      "seconds": 1.8
+    }
+  },
+  "details": {
+    "static": {
+      "session": "static",
+      "frames": 60,
+      "tag_coverage": 1.0,
+      "throughput_fps": 136.06,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 0.5834359191145182,
+            "p90": 0.6094455356052879,
+            "n": 60
+          },
+          "omega": {
+            "peak_ref": 0.0,
+            "n_fast": 0
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 0,
+        "detected": 0,
+        "recall": null,
+        "false_triggers": 0,
+        "hits": [],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": null
+    },
+    "nods": {
+      "session": "nods",
+      "frames": 180,
+      "tag_coverage": 1.0,
+      "throughput_fps": 143.82,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 1.2156438549984148,
+            "p90": 1.8833532024622612,
+            "n": 180
+          },
+          "omega": {
+            "median_rel": 0.08760370664305667,
+            "p90_rel": 0.1648065180100297,
+            "peak_ref": 5.381834538598399,
+            "peak_video": 6.191429472262444,
+            "n_fast": 143
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 0,
+        "detected": 0,
+        "recall": null,
+        "false_triggers": 0,
+        "hits": [],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": null
+    },
+    "impact_25": {
+      "session": "impact_25",
+      "frames": 192,
+      "tag_coverage": 1.0,
+      "throughput_fps": 148.32,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 1.1129979316624294,
+            "p90": 2.908067941434007,
+            "n": 192
+          },
+          "omega": {
+            "median_rel": 0.048011854410461116,
+            "p90_rel": 0.13857992768698324,
+            "peak_ref": 20.25032003502565,
+            "peak_video": 22.078841563361067,
+            "n_fast": 6
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "false_triggers": 0,
+        "hits": [
+          {
+            "t_ns": 5800000000,
+            "helmet_id": 7,
+            "event_id": "2024-11-14T19:03:20.808Z-07",
+            "level": "high",
+            "dt_s": 0.008333333,
+            "latency_algo_s": 0.591666667
+          }
+        ],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": 0.591666667
+    },
+    "impact_40": {
+      "session": "impact_40",
+      "frames": 192,
+      "tag_coverage": 1.0,
+      "throughput_fps": 140.41,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 0.7121632346602623,
+            "p90": 1.1986077545186835,
+            "n": 192
+          },
+          "omega": {
+            "median_rel": 0.02736125969841571,
+            "p90_rel": 0.05540283857398068,
+            "peak_ref": 32.40051205604116,
+            "peak_video": 32.96066284861396,
+            "n_fast": 6
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "false_triggers": 0,
+        "hits": [
+          {
+            "t_ns": 5800000000,
+            "helmet_id": 7,
+            "event_id": "2024-11-14T19:03:20.808Z-07",
+            "level": "high",
+            "dt_s": 0.008333333,
+            "latency_algo_s": 0.583333334
+          }
+        ],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": 0.583333334
+    },
+    "collision": {
+      "session": "collision",
+      "frames": 168,
+      "tag_coverage": 0.9404761904761905,
+      "throughput_fps": 95.19,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 1.0942894276736324,
+            "p90": 1.6599639640293988,
+            "n": 165
+          },
+          "omega": {
+            "median_rel": 0.08162590881875441,
+            "p90_rel": 0.14065169998086854,
+            "peak_ref": 16.20025602802239,
+            "peak_video": 14.371889129825627,
+            "n_fast": 6
+          },
+          "tag_coverage": 1.0
+        },
+        "9": {
+          "orientation_err_deg": {
+            "median": 1.2932004649201558,
+            "p90": 2.146886209372615,
+            "n": 151
+          },
+          "omega": {
+            "median_rel": 0.06357969652279796,
+            "p90_rel": 0.11490650210595615,
+            "peak_ref": 9.720153616813356,
+            "peak_video": 8.645365441090389,
+            "n_fast": 6
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 2,
+        "detected": 2,
+        "recall": 1.0,
+        "false_triggers": 0,
+        "hits": [
+          {
+            "t_ns": 5700000000,
+            "helmet_id": 7,
+            "event_id": "2024-11-14T19:03:20.700Z-07",
+            "level": "medium",
+            "dt_s": 0.0,
+            "latency_algo_s": 0.6000000000000001
+          },
+          {
+            "t_ns": 5700000000,
+            "helmet_id": 9,
+            "event_id": "2024-11-14T19:03:20.716Z-09",
+            "level": "medium",
+            "dt_s": 0.016666667,
+            "latency_algo_s": 0.583333333
+          }
+        ],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": 0.6000000000000001
+    },
+    "pileup": {
+      "session": "pileup",
+      "frames": 168,
+      "tag_coverage": 0.8095238095238095,
+      "throughput_fps": 84.87,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 1.0682120327652884,
+            "p90": 1.5658275556674615,
+            "n": 143
+          },
+          "omega": {
+            "peak_ref": 16.20025602802239,
+            "n_fast": 0
+          },
+          "tag_coverage": 0.8666666666666667
+        },
+        "9": {
+          "orientation_err_deg": {
+            "median": 1.3934980157270738,
+            "p90": 2.197518188475087,
+            "n": 129
+          },
+          "omega": {
+            "peak_ref": 9.720153616813356,
+            "n_fast": 0
+          },
+          "tag_coverage": 0.8543046357615894
+        }
+      },
+      "triggers": {
+        "impacts": 2,
+        "detected": 2,
+        "recall": 1.0,
+        "false_triggers": 0,
+        "hits": [
+          {
+            "t_ns": 5700000000,
+            "helmet_id": 7,
+            "event_id": "2024-11-14T19:03:20.716Z-07",
+            "level": "medium",
+            "dt_s": 0.016666667,
+            "latency_algo_s": 0.583333333
+          },
+          {
+            "t_ns": 5700000000,
+            "helmet_id": 9,
+            "event_id": "2024-11-14T19:03:20.716Z-09",
+            "level": "medium",
+            "dt_s": 0.016666667,
+            "latency_algo_s": 0.583333333
+          }
+        ],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": 0.583333333
+    },
+    "walk": {
+      "session": "walk",
+      "frames": 240,
+      "tag_coverage": 1.0,
+      "throughput_fps": 135.1,
+      "per_helmet": {
+        "7": {
+          "orientation_err_deg": {
+            "median": 1.0895716748210826,
+            "p90": 2.097029835811661,
+            "n": 240
+          },
+          "omega": {
+            "median_rel": 0.4606737159476561,
+            "p90_rel": 1.1433894920253205,
+            "peak_ref": 0.9214448428082376,
+            "peak_video": 3.384717797690082,
+            "n_fast": 228
+          },
+          "tag_coverage": 1.0
+        }
+      },
+      "triggers": {
+        "impacts": 0,
+        "detected": 0,
+        "recall": null,
+        "false_triggers": 0,
+        "hits": [],
+        "false": []
+      },
+      "false_triggers_per_hour": 0.0,
+      "latency_algo_s_max": null
+    }
+  }
+}
