@@ -9,7 +9,8 @@ pipeline:
 - `predict(t)` returns boxes at any time WITHOUT changing state, so the pose path gets a box
   for every frame while the detector runs on a subset (frames are dropped only for the
   detector, never for pose).
-The C++ runtime (runtime/track/bytetrack.cpp) is a line-by-line port of this file.
+The C++ runtime (runtime/track/bytetrack.cpp) ports this file; it assigns greedily by
+descending IoU instead of the Hungarian solver (same result for separated helmets).
 """
 
 from __future__ import annotations

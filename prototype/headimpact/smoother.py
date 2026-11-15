@@ -93,7 +93,8 @@ class OrientationFilter:
     def _Q(self, dt, scale=1.0):
         q = self.qa * scale
         I3 = np.eye(3)
-        return np.block([[q * dt**3 / 3 * I3, q * dt**2 / 2 * I3], [q * dt**2 / 2 * I3, q * dt * I3]])
+        return np.block([[q * dt**3 / 3 * I3, q * dt**2 / 2 * I3],
+                         [q * dt**2 / 2 * I3, q * dt * I3]])
 
     def step(self, t: float, q_meas: np.ndarray | None = None, R: np.ndarray | None = None):
         """Advance to time t (s); fuse q_meas with covariance R if given."""

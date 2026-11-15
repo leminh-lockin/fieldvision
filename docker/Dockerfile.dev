@@ -1,0 +1,14 @@
+# x86 development image: Python prototype, tools, tests and the C++ core (no TensorRT /
+# NVENC). Matches CI: `docker build -f docker/Dockerfile.dev -t head-impact:dev . && \
+#   docker run --rm head-impact:dev make ci`
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git pkg-config ffmpeg libopencv-dev python3.11 python3-pip \
+      python3.11-venv curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH=/root/.local/bin:$PATH
+WORKDIR /src
+COPY . .
+RUN make install && cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release && cmake --build runtime/build -j"$(nproc)"
+CMD ["make", "ci"]

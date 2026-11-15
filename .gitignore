@@ -9,3 +9,4 @@ weights/
 *.pt
 reports/cache/
 reports/*.csv
+runtime/build/

@@ -1,0 +1,41 @@
+# Jetson Orin Nano, JetPack 7.2.x (Jetson Linux 39.2.x). Build ON the Jetson (or with an
+# aarch64 builder) and run with the NVIDIA container runtime:
+#   docker build -f docker/Dockerfile.jp72 -t head-impact:jp72 .
+#   docker run --rm -it --runtime nvidia --network host --privileged \
+#     -v /tmp/argus_socket:/tmp/argus_socket -v /data:/data head-impact:jp72 \
+#     head_impact --csi 0 --detector trt --engine /data/models/helmet_fp16.engine --mqtt --out /data/runs/live
+# TensorRT engines are device-specific: build them inside this container on the Jetson
+# (python3 training/export.py --weights best.pt) and keep them on the /data volume.
+ARG L4T_BASE=nvcr.io/nvidia/l4t-jetpack:r39.2.1
+FROM ${L4T_BASE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git pkg-config ffmpeg \
+      libopencv-dev libsqlite3-dev libmosquitto-dev mosquitto-clients \
+      libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good \
+      gstreamer1.0-plugins-bad python3-pip python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/head-impact
+COPY runtime runtime
+COPY configs configs
+RUN cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release \
+ && cmake --build runtime/build -j"$(nproc)" \
+ && runtime/build/hi_tests \
+ && install -m 755 runtime/build/head_impact /usr/local/bin/
+
+# Python prototype + tools (replay, eval, export) in the same image
+COPY pyproject.toml ./
+COPY prototype prototype
+COPY tools tools
+COPY training training
+COPY calibration calibration
+COPY src src
+COPY tests tests
+RUN pip3 install --no-cache-dir -e . ultralytics
+
+# Lock clocks at start (needs --privileged): MAXN SUPER + jetson_clocks.
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["head_impact", "--help"]

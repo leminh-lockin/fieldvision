@@ -8,8 +8,8 @@
       "omega_median_rel": null,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 136.06,
-      "seconds": 0.5
+      "throughput_fps": 113.9,
+      "seconds": 0.6
     },
     "nods": {
       "recall": null,
@@ -19,63 +19,63 @@
       "omega_median_rel": 0.08760370664305667,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 143.82,
-      "seconds": 1.3
+      "throughput_fps": 117.77,
+      "seconds": 1.6
     },
     "impact_25": {
       "recall": 1.0,
       "false_triggers": 0,
       "latency_algo_s_max": 0.591666667,
       "orientation_err_deg": 1.1129979316624294,
-      "omega_median_rel": 0.048011854410461116,
+      "omega_median_rel": 0.04805261811761439,
       "tag_coverage": 1.0,
       "high_events": 1,
-      "throughput_fps": 148.32,
-      "seconds": 1.3
+      "throughput_fps": 125.38,
+      "seconds": 1.6
     },
     "impact_40": {
       "recall": 1.0,
       "false_triggers": 0,
       "latency_algo_s_max": 0.583333334,
-      "orientation_err_deg": 0.7121632346602623,
-      "omega_median_rel": 0.02736125969841571,
+      "orientation_err_deg": 0.7207855991779056,
+      "omega_median_rel": 0.027319576392135784,
       "tag_coverage": 1.0,
       "high_events": 1,
-      "throughput_fps": 140.41,
-      "seconds": 1.4
+      "throughput_fps": 135.13,
+      "seconds": 1.5
     },
     "collision": {
       "recall": 1.0,
       "false_triggers": 0,
-      "latency_algo_s_max": 0.6000000000000001,
-      "orientation_err_deg": 1.2932004649201558,
-      "omega_median_rel": 0.08162590881875441,
+      "latency_algo_s_max": 0.591666667,
+      "orientation_err_deg": 1.2993197419904683,
+      "omega_median_rel": 0.08129882250257162,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 95.19,
+      "throughput_fps": 95.99,
       "seconds": 1.8
     },
     "pileup": {
       "recall": 1.0,
       "false_triggers": 0,
-      "latency_algo_s_max": 0.583333333,
-      "orientation_err_deg": 1.3934980157270738,
+      "latency_algo_s_max": 0.5750000000000001,
+      "orientation_err_deg": 1.405522221765727,
       "omega_median_rel": null,
       "tag_coverage": 0.8543046357615894,
       "high_events": 0,
-      "throughput_fps": 84.87,
-      "seconds": 2.0
+      "throughput_fps": 103.51,
+      "seconds": 1.7
     },
     "walk": {
       "recall": null,
       "false_triggers": 0,
       "latency_algo_s_max": null,
-      "orientation_err_deg": 1.0895716748210826,
-      "omega_median_rel": 0.4606737159476561,
+      "orientation_err_deg": 1.0986383969976412,
+      "omega_median_rel": 0.463822722099861,
       "tag_coverage": 1.0,
       "high_events": 0,
-      "throughput_fps": 135.1,
-      "seconds": 1.8
+      "throughput_fps": 129.76,
+      "seconds": 1.9
     }
   },
   "details": {
@@ -83,7 +83,7 @@
       "session": "static",
       "frames": 60,
       "tag_coverage": 1.0,
-      "throughput_fps": 136.06,
+      "throughput_fps": 113.9,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -113,7 +113,7 @@
       "session": "nods",
       "frames": 180,
       "tag_coverage": 1.0,
-      "throughput_fps": 143.82,
+      "throughput_fps": 117.77,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -146,19 +146,19 @@
       "session": "impact_25",
       "frames": 192,
       "tag_coverage": 1.0,
-      "throughput_fps": 148.32,
+      "throughput_fps": 125.38,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
             "median": 1.1129979316624294,
-            "p90": 2.908067941434007,
+            "p90": 2.909355005126179,
             "n": 192
           },
           "omega": {
-            "median_rel": 0.048011854410461116,
-            "p90_rel": 0.13857992768698324,
+            "median_rel": 0.04805261811761439,
+            "p90_rel": 0.13857750987253167,
             "peak_ref": 20.25032003502565,
-            "peak_video": 22.078841563361067,
+            "peak_video": 22.078731135189813,
             "n_fast": 6
           },
           "tag_coverage": 1.0
@@ -188,19 +188,19 @@
       "session": "impact_40",
       "frames": 192,
       "tag_coverage": 1.0,
-      "throughput_fps": 140.41,
+      "throughput_fps": 135.13,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
-            "median": 0.7121632346602623,
-            "p90": 1.1986077545186835,
+            "median": 0.7207855991779056,
+            "p90": 1.1983831170531722,
             "n": 192
           },
           "omega": {
-            "median_rel": 0.02736125969841571,
-            "p90_rel": 0.05540283857398068,
+            "median_rel": 0.027319576392135784,
+            "p90_rel": 0.055434420407974305,
             "peak_ref": 32.40051205604116,
-            "peak_video": 32.96066284861396,
+            "peak_video": 32.963956196731,
             "n_fast": 6
           },
           "tag_coverage": 1.0
@@ -230,7 +230,7 @@
       "session": "collision",
       "frames": 168,
       "tag_coverage": 0.9404761904761905,
-      "throughput_fps": 95.19,
+      "throughput_fps": 95.99,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -239,25 +239,25 @@
             "n": 165
           },
           "omega": {
-            "median_rel": 0.08162590881875441,
-            "p90_rel": 0.14065169998086854,
+            "median_rel": 0.08129882250257162,
+            "p90_rel": 0.14052644102590878,
             "peak_ref": 16.20025602802239,
-            "peak_video": 14.371889129825627,
+            "peak_video": 14.360618283346994,
             "n_fast": 6
           },
           "tag_coverage": 1.0
         },
         "9": {
           "orientation_err_deg": {
-            "median": 1.2932004649201558,
-            "p90": 2.146886209372615,
+            "median": 1.2993197419904683,
+            "p90": 2.1468600877891517,
             "n": 151
           },
           "omega": {
-            "median_rel": 0.06357969652279796,
-            "p90_rel": 0.11490650210595615,
+            "median_rel": 0.06330953226023622,
+            "p90_rel": 0.11493139949512907,
             "peak_ref": 9.720153616813356,
-            "peak_video": 8.645365441090389,
+            "peak_video": 8.645454508005926,
             "n_fast": 6
           },
           "tag_coverage": 1.0
@@ -275,7 +275,7 @@
             "event_id": "2024-11-14T19:03:20.700Z-07",
             "level": "medium",
             "dt_s": 0.0,
-            "latency_algo_s": 0.6000000000000001
+            "latency_algo_s": 0.591666667
           },
           {
             "t_ns": 5700000000,
@@ -283,19 +283,19 @@
             "event_id": "2024-11-14T19:03:20.716Z-09",
             "level": "medium",
             "dt_s": 0.016666667,
-            "latency_algo_s": 0.583333333
+            "latency_algo_s": 0.5750000000000001
           }
         ],
         "false": []
       },
       "false_triggers_per_hour": 0.0,
-      "latency_algo_s_max": 0.6000000000000001
+      "latency_algo_s_max": 0.591666667
     },
     "pileup": {
       "session": "pileup",
       "frames": 168,
       "tag_coverage": 0.8095238095238095,
-      "throughput_fps": 84.87,
+      "throughput_fps": 103.51,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
@@ -311,7 +311,7 @@
         },
         "9": {
           "orientation_err_deg": {
-            "median": 1.3934980157270738,
+            "median": 1.405522221765727,
             "p90": 2.197518188475087,
             "n": 129
           },
@@ -334,7 +334,7 @@
             "event_id": "2024-11-14T19:03:20.716Z-07",
             "level": "medium",
             "dt_s": 0.016666667,
-            "latency_algo_s": 0.583333333
+            "latency_algo_s": 0.5750000000000001
           },
           {
             "t_ns": 5700000000,
@@ -342,29 +342,29 @@
             "event_id": "2024-11-14T19:03:20.716Z-09",
             "level": "medium",
             "dt_s": 0.016666667,
-            "latency_algo_s": 0.583333333
+            "latency_algo_s": 0.5750000000000001
           }
         ],
         "false": []
       },
       "false_triggers_per_hour": 0.0,
-      "latency_algo_s_max": 0.583333333
+      "latency_algo_s_max": 0.5750000000000001
     },
     "walk": {
       "session": "walk",
       "frames": 240,
       "tag_coverage": 1.0,
-      "throughput_fps": 135.1,
+      "throughput_fps": 129.76,
       "per_helmet": {
         "7": {
           "orientation_err_deg": {
-            "median": 1.0895716748210826,
-            "p90": 2.097029835811661,
+            "median": 1.0986383969976412,
+            "p90": 2.1165310920260705,
             "n": 240
           },
           "omega": {
-            "median_rel": 0.4606737159476561,
-            "p90_rel": 1.1433894920253205,
+            "median_rel": 0.463822722099861,
+            "p90_rel": 1.1435558101654533,
             "peak_ref": 0.9214448428082376,
             "peak_video": 3.384717797690082,
             "n_fast": 228

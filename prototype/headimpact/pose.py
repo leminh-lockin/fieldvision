@@ -90,6 +90,8 @@ class PoseSolver:
         max_reproj_px: float = 2.0,
         max_omega_rad_s: float = 120.0,
         sigma_floor_px: float = 0.3,
+        ippe_ambiguity_ratio: float = 1.3,
+        max_prev_age_s: float = 0.1,
         **_ignored,
     ):
         self.cam = cam
@@ -97,6 +99,8 @@ class PoseSolver:
         self.max_reproj = float(max_reproj_px)
         self.max_omega = float(max_omega_rad_s)
         self.sigma_floor = float(sigma_floor_px)
+        self.ambiguity = float(ippe_ambiguity_ratio)
+        self.max_prev_age_ns = int(max_prev_age_s * 1e9)
 
     def solve(
         self,
@@ -128,7 +132,10 @@ class PoseSolver:
 
         obj = np.concatenate([self.tagmap.corners[d.tag_id] for d in known]).astype(np.float64)
         img = np.concatenate([d.corners for d in known]).astype(np.float64)
-        prev_ok = prev if (prev is not None and prev.valid and prev.helmet_id == hid) else None
+        # The previous pose disambiguates / gates only while it is recent: a stale or wrong
+        # previous pose must not lock out correct solutions forever.
+        prev_ok = prev if (prev is not None and prev.valid and prev.helmet_id == hid
+                           and 0 < t_ns - prev.t_ns <= self.max_prev_age_ns) else None
 
         cands = []
         if len(known) == 1:
@@ -164,6 +171,11 @@ class PoseSolver:
             scored.sort(key=lambda s: s[1])  # closest to previous orientation
         else:
             scored.sort(key=lambda s: s[0])
+            # One tag, no history: the two IPPE poses are a mirror ambiguity. Accept the
+            # better one only if it fits clearly better; otherwise unknown, never a guess.
+            if len(scored) > 1 and scored[1][0] < self.ambiguity * max(scored[0][0], 1e-3):
+                return PoseResult(t_ns, track_id, hid, None, None, scored[0][0], len(known), ids,
+                                  None, "ambiguous")
         err, ang, q, tvec = scored[0]
 
         if err > self.max_reproj:

@@ -17,8 +17,8 @@ test:
 	$(PY) -m pytest -q
 
 lint:
-	$(PY) -m ruff check src tests scripts
-	$(PY) -m ruff format --check src tests scripts
+	$(PY) -m ruff check src tests scripts prototype tools calibration training
+	$(PY) -m ruff format --check src scripts
 
 check: lint test
 
@@ -30,3 +30,25 @@ prepare:
 
 preview:
 	$(PY) scripts/preview_labels.py
+
+# --- head impact system ----------------------------------------------------------------
+.PHONY: runtime runtime-test replay replay-baseline synth ci tags-sheets
+
+runtime:
+	cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release
+	cmake --build runtime/build -j
+
+runtime-test: runtime
+	runtime/build/hi_tests
+
+# Replay regression (spec: CI fails if any metric drops vs the last release)
+replay:
+	$(PY) tools/replay.py
+
+replay-baseline:
+	$(PY) tools/replay.py --update-baseline
+
+tags-sheets:
+	$(PY) calibration/make_tag_map.py --print-sheets data/tag_sheets --helmets 0-23
+
+ci: lint test runtime-test replay

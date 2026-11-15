@@ -347,8 +347,8 @@ def scenario(name: str, seed: int = 0, **kw) -> Scene:
                          v0=np.array([-vx, 0, 0]),
                          impacts=[Impact(t_imp, np.array([0, 0, -12.0]),
                                          np.array([2.0, 0, 0]), contact_with=0)], damping=30.0)
-        occ = [{"t0": t_imp - 0.06, "t1": t_imp + 0.12, "helmet": 0, "frac": 1.0},
-               {"t0": t_imp - 0.06, "t1": t_imp + 0.12, "helmet": 1, "frac": 1.0}] if occlude else []
+        occ = [{"t0": t_imp - 0.06, "t1": t_imp + 0.12, "helmet": i, "frac": 1.0}
+               for i in (0, 1)] if occlude else []
         return Scene(cam, tm, [a, b], duration=kw.pop("duration", 1.4), seed=seed,
                      occluders=occ, **kw)
     if name == "walk":  # no impact: false-trigger check
