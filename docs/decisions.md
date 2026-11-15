@@ -60,6 +60,10 @@ the tags around an impact.
 **Impact classifier.** (2+1)D ResNet-18 from scratch on NFL Impact Detection clips
 (9×96×96, split by game, negatives oversampled near impacts and contacts). It only confirms
 or downgrades candidates. The NFL data rules apply (non-commercial / competition use).
+First run (`runs/impact/`, 12 epochs, about 6000 training and 1476 validation clips, 25 %
+positive): best validation AP is 0.69 on 10 held-out games, so it is a weak second opinion,
+not a detector. On synthetic renders it scores about 0.14 (domain gap). Leave
+`classifier.T_negative` low or null until it is validated on your own footage.
 
 ## Open (Phase 0)
 
