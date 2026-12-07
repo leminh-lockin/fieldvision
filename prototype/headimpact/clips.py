@@ -1,14 +1,4 @@
-"""Rolling 1 s H.264 segments (last 10 s) and impact clips cut from them.
-
-The encoder runs beside the analysis path, so clip building never delays an alert:
-  Jetson   GStreamer branch ... ! nvv4l2h264enc ! h264parse ! splitmuxsink (configs/pipeline.yaml)
-  laptop   one ffmpeg process fed raw frames on stdin, segment muxer, keyframe every segment
-
-Frames are numbered as they enter the encoder; `segments.csv` maps frame number -> capture
-time, so a clip [t - pre, t + post] becomes a frame range, the segments covering it are
-concatenated, and the exact frames are cut (re-encoded, so the cut is frame-accurate).
-A clip waits until the segment holding its last frame is closed (post-roll written).
-"""
+"""Rolling 1 s H.264 segments (last 10 s) and impact clips cut from them."""
 
 from __future__ import annotations
 

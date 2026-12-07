@@ -1,15 +1,4 @@
-"""Evaluate a trained helmet detector on held-out games.
-
-    python scripts/evaluate_detector.py runs/detect/<name>/weights/best.pt [--conf C]
-
-1. Ultralytics val on the test split (games never used for training or for picking
-   best.pt): mAP50, mAP50-95. The val split is reported too, labelled as such.
-2. Own matching (greedy, IoU >= 0.5, one prediction per helmet) for recall at the
-   deployment confidence, overall and by helmet box width in source pixels.
-   The deployment confidence is chosen on the VAL games (max F2, recall weighted 2x)
-   unless --conf is given, and then applied unchanged to the test games.
-Writes eval.json and eval.md next to the weights' run directory.
-"""
+"""Evaluate a trained helmet detector on held-out games."""
 
 from __future__ import annotations
 

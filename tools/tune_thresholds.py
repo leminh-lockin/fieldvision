@@ -2,18 +2,7 @@
 """Set trigger thresholds from bench sessions, recall first (spec: thresholds start empty
 and come from Phase 1 bench data, never from papers).
 
-For every processed session (run the pipeline first; the trigger thresholds may still be
-null, the smoothed omega and boxes are logged regardless) with ground-truth impacts
-(IMU spikes via sync.json, impacts.csv, or synthetic truth):
-  - per impact: video peak |omega| and max delta-omega within +-window of the impact,
-    max linear dv (helmet widths / s)
-  - background: the same statistics in windows >= 0.5 s away from any impact
-Thresholds = the value that keeps >= --recall of impacts above it, times --margin (< 1, so
-the thresholds sit below the weakest impacts), reported with how many background windows
-would fire. T_high uses only impacts whose reference peak >= --high-ref (rad/s).
-
-  tools/tune_thresholds.py data/sessions/bench_* --recall 0.95 --high-ref 30 \
-      --write configs/thresholds.yaml --version thresholds@v1
+  tools/tune_thresholds.py data/sessions/bench_* --recall 0.95 --high-ref 30       --write configs/thresholds.yaml --version thresholds@v1
 """
 import argparse
 import json

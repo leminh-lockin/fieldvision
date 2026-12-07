@@ -1,20 +1,5 @@
 #!/usr/bin/env python
-"""Helmet detector training (spec 'Model 1'), on the training box, never on the Jetson.
-
-  1. labels -> YOLO, single class `helmet`, split by GAME (no frame leakage):
-       python scripts/prepare_data.py            (src/fv/prepare.py; NFL Impact Detection)
-  2. train YOLO26n and YOLO26s at 640 (and 960 for small helmets), 100-150 epochs with
-     motion-blur, scale and brightness augmentation:
-       python training/train.py --model yolo26n.pt --imgsz 640 --epochs 150
-       python training/train.py --model yolo26s.pt --imgsz 960 --epochs 120
-  3. evaluate on held-out games (recall by helmet width):
-       python scripts/evaluate_detector.py --weights runs/detect/<name>/weights/best.pt
-  4. export ON THE JETSON: python training/export.py --weights best.pt --int8
-Wraps scripts/train_detector.py (provenance, batch fallback, resume), adding the spec's
-augmentation. Motion blur comes from Albumentations, which Ultralytics applies
-automatically when it is installed (`pip install albumentations`).
-Licence: Ultralytics is AGPL-3.0 unless you hold an Enterprise licence (spec 'Risks').
-"""
+"""Helmet detector training (spec 'Model 1'), on the training box, never on the Jetson."""
 import argparse
 import subprocess
 import sys

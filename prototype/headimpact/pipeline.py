@@ -1,14 +1,5 @@
 """The full runtime pipeline in Python: capture -> detector -> tracker -> pose pool ->
-kinematics -> events, with the encoder branch beside it.
-
-Two schedules, same stage objects:
-- `run(source, threaded=True)`: the spec's process layout. Threads joined by bounded queues;
-  the detector takes the LATEST frame (older ones are dropped and counted, the tracker
-  predicts boxes for them), the pose path takes EVERY frame (never dropped: the capture
-  thread blocks and an overload counter is raised instead).
-- `run(source, threaded=False)`: deterministic, frame by frame; the detector runs on every
-  `stride`-th frame. Used by replay / regression tests so results are reproducible.
-"""
+kinematics -> events, with the encoder branch beside it."""
 
 from __future__ import annotations
 

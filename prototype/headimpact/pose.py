@@ -1,18 +1,4 @@
-"""Helmet pose from AprilTag corners.
-
-Per frame, per helmet track:
-  >= 2 tags  -> all corners in one solvePnP (SQPNP), then LM refinement
-  1 tag      -> SOLVEPNP_IPPE_SQUARE; of its two candidate poses keep the one closest to the
-                previous accepted orientation (lowest reprojection error if there is none)
-  gate       -> reject if RMS reprojection error > max_reproj_px, or if the change from the
-                previous accepted pose implies |omega| > max_omega_rad_s. A rejected frame is
-                `orientation_unknown`; it is never filled with a guess.
-
-Output orientation q maps helmet-frame vectors into the camera frame (OpenCV camera frame:
-x right, y down, z forward). Each pose carries a 3x3 covariance of the local rotation error
-(q_true = q ⊗ Exp(dtheta)) from the reprojection Jacobian, used as the smoother's
-measurement noise: more tags, bigger tags and lower error all shrink it.
-"""
+"""Helmet pose from AprilTag corners."""
 
 from __future__ import annotations
 

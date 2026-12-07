@@ -1,26 +1,5 @@
 """Error-state Kalman filter on SO(3) x R^3 with a constant-angular-velocity model, plus a
-Rauch-Tung-Striebel smoother: batch (whole session) and fixed-lag (streaming, ~250 ms).
-
-State      q (helmet -> camera, unit quaternion), w (body-frame angular velocity, rad/s)
-Model      q_{k+1} = q_k ⊗ Exp(w_k dt),   w_{k+1} = w_k + white angular acceleration
-Error      dx = [dtheta, dw] with q_true = q ⊗ Exp(dtheta)  (local / body frame)
-           dtheta_{k+1} ~= Exp(w dt)^T dtheta_k + dt dw_k   ->  F = [[R(w dt)^T, dt I], [0, I]]
-Noise      Q from angular-acceleration PSD `accel_psd` (rad^2/s^3), the usual white-noise-
-           acceleration block. When a measurement's normalised innovation (NIS) is far out
-           (an impact: omega jumps within 1-2 frames) Q of that step is inflated by
-           `maneuver_scale`, so the smoother follows the step instead of rounding it off.
-Measure    a pose orientation with 3x3 covariance R (from the pose solve's reprojection
-           Jacobian, so it reflects reprojection error and the number / size of tags).
-           r = Log(q_pred^-1 ⊗ q_meas),  H = [I 0].
-
-RTS on the manifold: the smoothed error relative to the FILTERED state at k is
-           dx_s,k = G_k (x_s,k+1 ⊖ x_pred,k+1),   G_k = P_f,k F_k^T P_pred,k+1^-1
-           x_s,k  = x_f,k ⊕ dx_s,k,              P_s,k = P_f,k + G (P_s,k+1 - P_pred,k+1) G^T
-
-Frames with no valid pose are prediction-only steps. A gap longer than `max_bridge_s` makes
-every frame in it `orientation_unknown` (never a guess); a gap longer than `gap_reset_s`
-restarts the filter.
-"""
+Rauch-Tung-Striebel smoother: batch (whole session) and fixed-lag (streaming, ~250 ms)."""
 
 from __future__ import annotations
 

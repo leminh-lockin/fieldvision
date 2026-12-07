@@ -1,20 +1,4 @@
-"""Validate the system against real ground truth -> reports/accuracy.md (+ PNGs, JSON).
-
-    python scripts/validate.py --weights runs/detect/<run>/weights/best.pt [--device 0]
-
-1. Detection: precision / recall / F1 at the deployment confidence on the held-out TEST
-   games, by helmet pixel width.
-2. Position: our per-track metric helmet positions vs NGS shoulder-pad tracking on
-   nfl-player-contact-detection plays. Rigid transform fitted on identity-verified samples
-   in the first 0.5 s after the snap,
-   errors split along / across the viewing ray, pad-vs-helmet bias separated from scatter.
-3. Impacts: candidates vs player-player contact labels on the same plays (precision,
-   recall, timing offset), plus a threshold sweep. Also vs the helmet-impact labels of
-   the impact-detection TEST-game videos.
-
-Every number in the report is computed here from the inputs it lists (file SHA-256s,
-weights SHA-256, git commit, plays); accuracy.json holds the same numbers.
-"""
+"""Validate the system against real ground truth -> reports/accuracy.md (+ PNGs, JSON)."""
 
 from __future__ import annotations
 

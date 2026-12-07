@@ -1,16 +1,7 @@
 #!/usr/bin/env python
 """Measure a helmet's tag map from photos: a small bundle adjustment.
 
-Photograph the tagged helmet from 30+ angles (every tag seen in several photos, many photos
-with 2+ tags) with the CALIBRATED camera, then:
-
   calibration/tag_map_solver.py --helmet 7 --images 'tagphotos/*.png' --update configs/helmet_tags.yaml
-
-Unknowns: each tag's pose in the helmet frame (a rigid square of known size) and the helmet
-pose in every photo. Residuals: corner reprojection errors (Huber), plus a weak prior that
-pulls each tag toward its nominal pose; the prior and a final rigid alignment to the nominal
-map fix the gauge (origin and axes of the helmet frame stay where the nominal map puts
-them: centre, x forward, y left, z up). Prints per-tag shifts vs nominal and the RMS.
 """
 import argparse
 import glob

@@ -1,29 +1,4 @@
-"""Per-stage latency of the live pipeline on THIS machine: is it real time?
-
-    python scripts/bench.py --weights runs/detect/<run>/weights/best.pt [--imgsz 960]
-        [--video data/raw/.../57583_000082_Endzone.mp4] [--tag laptop_fp16_960]
-
-Runs the same per-frame path as scripts/analyze_video.py (Ultralytics model.track with the
-helmet ByteTrack config) on a real broadcast clip, one frame at a time, as a live feed would
-arrive. After WARMUP frames it times the next ITERS frames, per stage:
-
-  decode       cv2 read of the next frame (CPU)
-  preprocess   Ultralytics letterbox + to-tensor + upload (its own synchronised timer)
-  inference    the network forward pass (synchronised timer)
-  postprocess  NMS and box scaling (synchronised timer)
-  track        ByteTrack update (timed by wrapping the tracker's own update method)
-  measure      metric positions, impact candidates and delta-V fits over the clip
-
-The impact measurement in fv.impact / fv.kinematics is a BATCH step: it runs after tracking,
-over whole tracks, and delta-V needs DEFAULT_WINDOW frames after the impact. It is reported
-amortised (total ms / frames), labelled as such, plus its one-off total; it is not a per-frame
-latency until that code is made incremental.
-
-Refuses to run (exit 1) when: CUDA is requested but unavailable (never falls back to CPU), or
-another process is using the GPU (e.g. training): either would make the numbers meaningless.
-Warns (and records) when the laptop is on battery or the GPU is not at full clocks.
-Writes reports/bench/<tag>.json; scripts/bench.py --report rebuilds reports/benchmarks.md.
-"""
+"""Per-stage latency of the live pipeline on THIS machine: is it real time?"""
 
 from __future__ import annotations
 

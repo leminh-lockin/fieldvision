@@ -1,18 +1,4 @@
-"""Unit quaternions, Hamilton convention, stored as (w, x, y, z).
-
-Every function takes and returns float arrays of shape (4,) (or (N, 4) where noted).
-`check` is the boundary check the spec asks for at every module boundary: it raises on a
-non-finite or non-unit quaternion instead of silently renormalising garbage.
-
-Conventions
------------
-- q maps body-frame vectors to the world (camera) frame: v_world = R(q) v_body.
-- Local (body-frame) perturbation: q_true = q ⊗ Exp(dtheta).
-- Exp/Log here are the rotation-vector versions: Exp(phi) is the quaternion of a rotation by
-  |phi| about phi/|phi|, Log(q) returns that rotation vector (so Log = 2 * quaternion log).
-  Body angular velocity between q_t and q_{t+1}:  omega = Log(q_t^-1 ⊗ q_{t+1}) / dt,
-  which is the spec's  (2/dt) * log(q_t^-1 ⊗ q_{t+1})  with the half-angle log.
-"""
+"""Unit quaternions, Hamilton convention, stored as (w, x, y, z)."""
 
 from __future__ import annotations
 

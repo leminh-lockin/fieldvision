@@ -1,17 +1,4 @@
-"""Train the single-class helmet detector with Ultralytics YOLO.
-
-    python scripts/train_detector.py [--name helmet_y11s_960] [--epochs 60] [--batch 16]
-    python scripts/train_detector.py --name helmet_y11s_960 --resume --note "why"
-
-Trains on the train split only; Ultralytics uses the val split (held-out games) to pick
-best.pt. The test split (other held-out games) is never touched here.
-On CUDA OOM the batch is halved and training restarts from scratch, and that is logged.
-Writes runs/detect/<name>/provenance.json with dataset hashes, git state and environment.
-
---resume continues an interrupted run from its weights/last.pt (same epochs, batch, data and
-optimizer state; Ultralytics' own resume) and appends the restart to provenance.json under
-"resumes". Example: a laptop suspend lost the CUDA context mid-epoch and the trainer hung.
-"""
+"""Train the single-class helmet detector with Ultralytics YOLO."""
 
 from __future__ import annotations
 

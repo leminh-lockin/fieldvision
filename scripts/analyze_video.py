@@ -1,15 +1,4 @@
-"""Full pipeline: detect + track helmets, metric positions, impact candidates, delta-V.
-
-    python scripts/analyze_video.py VIDEO --weights runs/detect/<run>/weights/best.pt
-        [--gt data/raw/nfl-impact-detection/train_labels.csv] [--out-dir runs/analyze]
-
-Writes <out-dir>/<video>/annotated.mp4 and impacts.json. With --gt (Kaggle video labels
-for this video) it also scores tracking ID continuity and impact-candidate recall against
-the labelled impacts.
-
-Delta-V is quoted ACROSS the viewing ray (camera X, Y). The along-ray (depth) component is
-reported separately with its own, much larger, uncertainty; see fv.metric.
-"""
+"""Full pipeline: detect + track helmets, metric positions, impact candidates, delta-V."""
 
 from __future__ import annotations
 

@@ -1,44 +1,36 @@
-# Head impact detection (Jetson Orin Nano)
+# fieldvision
 
-Flags high-risk head impacts from high-fps video within ~1 s and sends a clip to a human for
-review. Helmet rotation comes from AprilTag markers (no self-made training set). **It does
-not diagnose concussion**; it is an impact-flagging tool with human review.
+Head impact detection from high fps video, meant to run on a Jetson Orin Nano. Helmets get
+AprilTags, we solve the helmet pose every frame, smooth it, and flag big rotations / hits so
+someone on the sideline can look at the clip. Not a concussion detector, just flags hits for review.
 
-Spec: [`docs/spec.md`](docs/spec.md). Decisions and deviations: [`docs/decisions.md`](docs/decisions.md).
+Spec is in `docs/spec.md`, my notes on stuff that changed from the spec are in `docs/notes.md`.
 
-## Layout
+## what's where
 
-```text
-configs/      camera.yaml, helmet_tags.yaml, thresholds.yaml (starts EMPTY), pipeline.yaml
-calibration/  charuco_calibrate.py, make_tag_map.py (nominal map + print sheets), tag_map_solver.py
-training/     train.py + export.py (helmet detector), impact_classifier.py (optional Model 2)
-prototype/    headimpact/: the Python pipeline (reference for the C++ runtime)
-runtime/      C++17 production pipeline: capture/ detect/ track/ pose/ kinematics/ events/ clips/
-tools/        run.py, record.py, sync_imu.py, replay.py, eval.py, tune_thresholds.py, sideline.py
-tests/        unit tests + replay regression suite (tests/sessions/)
-docker/       Dockerfile.jp72 (JetPack 7.2), Dockerfile.jp62, Dockerfile.dev (x86 / CI)
-src/fv/, scripts/   earlier NFL work: dataset conversion, detector training / evaluation
-```
+- `src/fv`, `scripts/` - older NFL dataset work (detector training, eval, tracking experiments)
+- `prototype/headimpact` - python version of the pipeline, easier to debug
+- `runtime/` - C++ port for the Jetson (same configs and output files as the python one)
+- `calibration/` - charuco camera calib, tag map + printable tag sheets
+- `training/` - detector training/export, small impact classifier
+- `tools/` - run / record / replay / eval / threshold tuning / sideline listener
+- `configs/` - camera, tag map, thresholds (empty until we have bench data), pipeline settings
+- `docker/` - images for JetPack 7.2 / 6.2 and a dev one
 
-## Pipeline
+Rough flow: capture -> detector -> bytetrack -> apriltag + solvePnP per helmet -> ESKF +
+fixed lag smoother -> triggers (omega, delta omega, linear dv, contact) -> score -> sqlite +
+mqtt alert, then a 4s clip.
 
-capture (CLOCK_MONOTONIC stamps) → detector (latest frame only; may drop) → ByteTrack (boxes
-predicted for every frame) → pose pool (AprilTag in the helmet crop + solvePnP, every frame,
-never dropped) → fixed-lag ESKF/RTS smoother (250 ms) → ω, Δω, linear Δv, contact → candidate
-(300 ms decision window) → scoring (high / medium / low) → de-dup (500 ms per track),
-two-camera merge (50 ms) → SQLite event log + MQTT `impact/alerts`; the clip (2 s pre / 2 s post,
-cut from rolling 1 s H.264 segments) follows on `impact/clips`.
-
-## Quick start (laptop)
+## running it
 
 ```bash
-make install                         # Python env (uv), incl. scipy, pupil-apriltags, paho-mqtt
-make test                            # unit tests (Python)
-make runtime-test                    # build the C++ runtime (fetches Eigen, AprilTag, yaml-cpp...) + tests
-make replay                          # render the synthetic suite, run it, compare with the baseline
+make install
+make test
+make runtime-test   # builds the C++ side + its tests
+make replay         # synthetic sessions vs baseline
 ```
 
-Run on a recorded session (directory layout in `prototype/headimpact/session.py`):
+On a recorded session:
 
 ```bash
 .venv/bin/python tools/run.py --session data/sessions/bench_01 --detector tags -v
@@ -46,54 +38,36 @@ runtime/build/head_impact --session data/sessions/bench_01 --detector tags --out
 .venv/bin/python tools/eval.py data/sessions/bench_01 --outputs data/runs/bench_01
 ```
 
-## Phase 1 bench workflow
+## bench setup (todo once hardware arrives)
 
-1. `calibration/charuco_calibrate.py --make-board board.png`, print, film it at the production
-   resolution and focus; `--video calib.mkv` writes `configs/camera.yaml` (RMS must be < 0.5 px).
-2. `calibration/make_tag_map.py --print-sheets out/` prints tag36h11 sheets (helmet h = IDs
-   4h..4h+3: left, right, back, top). Mount them on flat rigid plates.
-3. Photograph each helmet from 30+ angles; `calibration/tag_map_solver.py --helmet 7 --images
-   'photos/*.png' --update configs/helmet_tags.yaml` measures its tag map.
-4. Record with the IMU helmet: `tools/record.py --camera 0 --out data/sessions/bench_01
-   --imu imu.csv:7`; flash the LED and tap the helmet at start and end.
-5. `tools/sync_imu.py data/sessions/bench_01` aligns the IMU clock (then `--align-rotation`
-   after one pipeline run to estimate the IMU→helmet rotation).
-6. Run the pipeline, then `tools/eval.py` (orientation error, ω error, coverage, recall, latency
-   against the spec's gates).
-7. `tools/tune_thresholds.py data/sessions/bench_* --recall 0.95 --high-ref <rad/s> --write
-   configs/thresholds.yaml --version thresholds@v1`. Until then every numeric trigger is OFF
-   (null), and only lost-orientation-during-contact and proximity events are produced.
-8. Add each session to `tests/sessions/suite.yaml`; `make replay-baseline` on a release.
+1. calibrate: `calibration/charuco_calibrate.py --make-board board.png`, film it, then
+   `--video calib.mkv` (want RMS < 0.5px)
+2. print tags with `calibration/make_tag_map.py --print-sheets out/` (helmet h = ids 4h..4h+3)
+3. photo each helmet from lots of angles, `calibration/tag_map_solver.py --helmet 7 --images 'photos/*.png' --update configs/helmet_tags.yaml`
+4. record with the IMU helmet (`tools/record.py ... --imu imu.csv:7`), flash LED + tap at start and end
+5. `tools/sync_imu.py` to line up the clocks
+6. run + `tools/eval.py`
+7. `tools/tune_thresholds.py` to fill in `configs/thresholds.yaml`
 
-## On the Jetson
+## jetson
 
 ```bash
 docker build -f docker/Dockerfile.jp72 -t head-impact:jp72 .
-# engines are device-specific: build them on the Jetson
 docker run --rm --runtime nvidia -v /data:/data head-impact:jp72 \
-  python3 training/export.py --weights /data/models/best.pt          # FP16 (add --int8 --data ...)
+  python3 training/export.py --weights /data/models/best.pt
 docker run --rm -it --runtime nvidia --network host --privileged \
   -v /tmp/argus_socket:/tmp/argus_socket -v /data:/data head-impact:jp72 \
   head_impact --csi 0 --detector trt --engine /data/models/best.engine --mqtt --out /data/runs/live
 ```
 
-The entrypoint sets MAXN SUPER and `jetson_clocks`. `tools/run.py` logs `tegrastats` every
-second when it is available. Sideline: `tools/sideline.py listen --host <jetson>`; review queue:
-`tools/sideline.py queue|label`.
+## status
 
-## Status (what is verified, what is not)
+Only tested on my laptop so far, no Jetson/camera/IMU yet. On the synthetic sessions orientation
+error is ~1 deg, omega error 3-9% of peak, all 6 impacts caught with no false triggers, ~0.6s
+latency. That's synthetic though so it mostly just shows the code works.
 
-Verified on this laptop (no Jetson, no camera, no IMU yet):
+On real NFL clips (no tags, so only the box based triggers) it's pretty bad, ~half the labelled
+impacts caught and lots of false flags. Which is kind of the point of using tags.
 
-- 70 Python tests and the C++ unit tests pass. The Python and C++ pipelines agree on the
-  synthetic impact and collision sessions.
-- Synthetic replay suite (rendered tagged helmets at 2 m, 1280×800, 120 fps, 30 px tags):
-  static orientation error 0.6–1.4° median (gate ≤ 3°), ω error 3–9 % of peak in fast motion
-  (gate ≤ 15 %), trigger recall 100 % on 6 impacts with 0 false triggers, impact→decision
-  latency ≈ 0.6 s (budget ≈ 0.7 s). See `reports/replay.json`.
-- These are synthetic results. They check the code, not the method: Gate A needs the real
-  bench (real tags, blur, lighting, IMU).
-
-Not verified, because it needs the hardware: GStreamer/NVMM capture, NVENC segments, the
-TensorRT detector path, the 120 fps throughput on the Orin Nano, MQTT against a broker, and
-anything that needs real bench data (thresholds, the IMU sync on real recordings).
+Still untested: gstreamer capture, NVENC, TensorRT path, real 120fps throughput, mqtt with a
+real broker, thresholds from real data.

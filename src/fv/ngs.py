@@ -1,24 +1,4 @@
-"""Ground truth from NFL Next Gen Stats (NGS) tracking: alignment and error decomposition.
-
-NGS gives 10 Hz field positions (yards) of a sensor in each player's SHOULDER PADS.
-Our positions are of the HELMET, in the camera frame. To compare:
-
-1. Time: in nfl-player-contact-detection, video time 0 is `start_time`, the snap is at
-   `snap_time` (5.000 s into every video checked), and tracking/contact `step` s is at
-   snap + 0.1 s. Video frame n (1-based) is at (n - 1) / fps.
-2. Identity: our track IDs are linked to `nfl_player_id` by majority vote of IoU matches
-   against train_baseline_helmets.csv (the competition's helmet->player assignment; a
-   model output, not hand labels, hence the vote).
-3. Space: a rigid 3D transform (rotation + translation, NO scale) maps our camera-frame
-   helmet positions onto the field plane z = 0. It is the 2D rigid fit generalised to a
-   tilted camera: the rotation absorbs the camera's tilt and pan. Fitted by Kabsch on a
-   quiet pre-snap window, then applied unchanged to the whole play.
-4. Errors on the field plane are split along/across the viewing ray (the ray's horizontal
-   direction), because they differ by more than an order of magnitude (see fv.metric).
-5. Shoulder pad vs helmet: the helmet sits above and ahead of the pads, so a systematic
-   offset of a few tens of cm along each player's facing direction is expected and is not
-   our error. `facing_offset` fits it; it is reported as bias, separately from scatter.
-"""
+"""Ground truth from NFL Next Gen Stats (NGS) tracking: alignment and error decomposition."""
 
 from __future__ import annotations
 

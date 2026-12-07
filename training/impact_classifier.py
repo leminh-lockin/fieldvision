@@ -1,20 +1,6 @@
 #!/usr/bin/env python
 """Optional impact classifier (spec 'Model 2'): a second opinion on kinematic candidates.
 
-  build   clips of each helmet track from the NFL Impact Detection videos: 9 frames centred
-          on the frame being classified, helmet box enlarged 1.5x, square, 96x96 gray.
-          Positives = labelled impacts (impact=1, confidence>1, visibility>0: the
-          competition's definition). Negatives = random non-impact windows of the same
-          players, oversampled near impacts (+-5..30 frames) and near contacts (another
-          helmet within 1.2 widths) so the model learns the hard cases.
-          Split by GAME, never by frame.
-  train   (2+1)D ResNet-18 (torchvision r2plus1d_18), gray replicated to 3 channels.
-  export  TorchScript (.pt, prototype) and ONNX (.onnx -> TensorRT FP16 on the Jetson:
-          trtexec --onnx=impact.onnx --fp16 --saveEngine=impact_fp16.engine)
-
-It only confirms or downgrades candidates (classifier.T_positive / T_negative in
-thresholds.yaml); it is never the only trigger.
-
   python training/impact_classifier.py build --out data/impact_clips
   python training/impact_classifier.py train --data data/impact_clips --out runs/impact
   python training/impact_classifier.py export --weights runs/impact/best.pt

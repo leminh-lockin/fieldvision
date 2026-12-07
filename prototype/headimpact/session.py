@@ -1,14 +1,4 @@
-"""Frame sources and the recorded-session format.
-
-A session directory (written by tools/record.py, by `--record`, or by synth.py):
-  session.json         cameras, clock anchor {mono_ns, wall_ns}, config versions, IMU files
-  <cam>.mkv            raw video, lossless FFV1 (gray)
-  <cam>_frames.csv     frame, t_capture_ns   (CLOCK_MONOTONIC capture stamps)
-  imu_*.csv            t_imu_ns, gx, gy, gz (rad/s), ax, ay, az (m/s^2)   (bench helmets)
-  sync.json            IMU clock -> capture clock (tools/sync_imu.py)
-  outputs/             pipeline outputs of a run: poses.csv, smoothed.csv, events.sqlite...
-  truth.json           synthetic sessions only
-"""
+"""Frame sources and the recorded-session format."""
 
 from __future__ import annotations
 

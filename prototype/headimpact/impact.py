@@ -1,21 +1,4 @@
-"""Per-track kinematics, candidate triggers and risk scoring.
-
-Timeline per track (all on the capture clock, frame-indexed per camera):
-  pose (per frame, may be unknown) -> fixed-lag smoother (lag ~250 ms) -> smoothed q
-  -> omega_t = Log(q_t^-1 ⊗ q_t+1)/dt -> |omega|, delta-omega (30 ms after - 30 ms before)
-  box centres -> linear spike: change of image velocity in helmet widths / s (line fits)
-  other tracks' boxes -> proximity (overlap or centres within 1.2 widths)
-
-Candidate triggers (any one opens a candidate; a candidate closes `post_window_s` later):
-  rotation   max |omega| > T_omega or delta-omega > T_domega
-  linear     dv > T_dv
-  contact    proximity while dv > contact.T_dv
-  lost       proximity while orientation unknown (never silently dropped: Medium)
-  (a proximity onset with no trigger is still logged, as Low)
-Null thresholds switch their trigger off.
-
-Scoring (`score`) maps a closed candidate + optional classifier score to high/medium/low.
-"""
+"""Per-track kinematics, candidate triggers and risk scoring."""
 
 from __future__ import annotations
 

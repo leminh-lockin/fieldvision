@@ -1,15 +1,4 @@
-"""Helmet tracking with Ultralytics' built-in ByteTrack, plus ID-continuity checks.
-
-Tracking itself is `model.track(frame, persist=True, tracker=<ByteTrack yaml>)`; nothing
-here reimplements association. The default config is configs/bytetrack_helmet.yaml (stock
-ByteTrack, tuned settings and the comparison behind them). `track_buffer` is in FRAMES (30 by
-default = 0.5 s at 60 fps): a track lost for longer than that comes back with a new ID.
-
-`id_continuity` scores the tracker against identity labels (the Kaggle video labels name
-each player's helmet, e.g. H23/V77, on every frame): ID switches, and whether the same
-track ID resumes after a gap in which the tracker lost the helmet (occlusion or a missed
-detection).
-"""
+"""Helmet tracking with Ultralytics' built-in ByteTrack, plus ID-continuity checks."""
 
 from __future__ import annotations
 

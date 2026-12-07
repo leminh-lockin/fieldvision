@@ -1,18 +1,4 @@
-"""Impact candidates: two helmets close together AND a sudden velocity change.
-
-Tuned to over-trigger. A false candidate costs a little compute and a reviewer's glance;
-a missed impact is a measurement we never make. Thresholds are therefore low and every
-candidate carries the numbers needed to reject it later (fit residuals, sample counts).
-
-Proximity is measured in helmet widths between box centres in the image, which is the
-across-ray separation in units of D (0.28 m): it needs no depth, so it is as reliable as
-the detections. Two helmets at different depths that overlap in the image also pass,
-which is the intended direction of error.
-
-The velocity-change score of a track at frame f is the across-ray delta-V of short line
-fits on each side of f (kinematics.delta_v on metric.across_ray_positions). Across-ray
-only: along-ray (depth) velocity is ~50x noisier and would make the score fire on noise.
-"""
+"""Impact candidates: two helmets close together AND a sudden velocity change."""
 
 from __future__ import annotations
 

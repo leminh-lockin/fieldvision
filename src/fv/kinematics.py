@@ -1,31 +1,4 @@
-"""Impact severity as change in velocity (delta-V), from video-rate positions.
-
-Why delta-V and not peak acceleration
--------------------------------------
-A helmet impact lasts about 10-20 ms. At 60 fps a frame is 16.7 ms, so the whole impact
-falls inside one or two frames: there is no acceleration peak to observe, only a velocity
-before and a different velocity after.
-
-Acceleration is also a second derivative. Double differencing positions,
-a_k = (p[k+1] - 2 p[k] + p[k-1]) / dt^2, amplifies position noise sigma to
-sqrt(6) * sigma / dt^2 per axis: at 1 cm and 60 fps that is 88 m/s^2 (9 g) on EVERY
-frame, while a 2.7 m/s impact appears as at most dv/dt = 160 m/s^2, and only 98 m/s^2
-when the contact straddles two frames. Over a few seconds of play, noise-only frames beat
-the impact in essentially every play (see
-tests/test_kinematics.py::test_double_differencing_buries_the_impact_in_noise...).
-
-So instead: fit a straight line to the N frames before the impact and the N frames after
-(skipping the contact itself) and difference the two slopes. Least-squares fitting
-averages noise down: the slope of an N-point fit has standard error
-sigma / (dt * sqrt(N (N^2 - 1) / 12)), about 0.07 m/s for N = 10, 1 cm, 60 fps.
-Delta-V is also what published helmet-impact videogrammetry studies report, so our
-numbers are comparable to theirs.
-
-A delta-V from a handful of points is not a measurement: `delta_v` returns None when
-either window has fewer than `min_frames` frames. Every result carries its fit residuals
-and a propagated uncertainty so bad fits (ID switches, occlusions, curved paths) can be
-rejected downstream.
-"""
+"""Impact severity as change in velocity (delta-V), from video-rate positions."""
 
 from __future__ import annotations
 

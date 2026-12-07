@@ -1,17 +1,4 @@
-"""ByteTrack (Zhang et al. 2022), time-based, for helmets.
-
-Same algorithm as the reference implementation (two-stage association: high-score
-detections first, then low-score ones against the still-unmatched tracks; new tracks only
-from high-score leftovers; lost tracks kept `track_buffer_s`), with two changes for this
-pipeline:
-- the Kalman filter steps by real time (capture timestamps), not frame count, so the
-  detector can run every Nth frame;
-- `predict(t)` returns boxes at any time WITHOUT changing state, so the pose path gets a box
-  for every frame while the detector runs on a subset (frames are dropped only for the
-  detector, never for pose).
-The C++ runtime (runtime/track/bytetrack.cpp) ports this file; it assigns greedily by
-descending IoU instead of the Hungarian solver (same result for separated helmets).
-"""
+"""ByteTrack (Zhang et al. 2022), time-based, for helmets."""
 
 from __future__ import annotations
 

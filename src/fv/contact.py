@@ -1,17 +1,4 @@
-"""Score impact candidates against frame-level contact labels (nfl-player-contact-detection).
-
-Labels are per player pair per 10 Hz tracking step: contact = 1/0. They cover ANY
-player-player contact (hands, bodies, helmets), not just helmet impacts, so recall of a
-helmet-impact detector against them is bounded well below 1; that is reported, not tuned.
-
-- event: the ONSET of a contact run for a pair (contact goes 0 -> 1). Recall and timing
-  offset are measured on events.
-- a candidate is a true positive if its two linked players are labelled in contact at any
-  step within +-tol of the candidate time (it may sit inside a long contact, not at its
-  onset). Candidates whose tracks are not linked to a player cannot be matched and count
-  as false positives; they are also reported separately.
-Player-ground contacts (nfl_player_id_2 == 'G') are excluded: there is no second helmet.
-"""
+"""Score impact candidates against frame-level contact labels (nfl-player-contact-detection)."""
 
 from __future__ import annotations
 
